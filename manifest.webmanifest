@@ -1,0 +1,17 @@
+{
+  "name": "釣果記録",
+  "short_name": "釣果記録",
+  "description": "釣れた魚をボタン数回で記録し、潮・天気・ルアーとの関係を分析するアプリ",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef4f2",
+  "theme_color": "#0e5560",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

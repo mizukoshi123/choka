@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>釣果記録 ホーム</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="釣果記録">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e5560">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 釣り場で片手で見る計器盤。落ち着いた海色、迷わない大きさ
+   IDEA: 船の潮汐計と時計を並べた計器パネル
+   PICTURE: 今日の潮位曲線と「今」の針
+   COLOUR and TYPE: 深い海緑・泡白・ウキの朱 / Zen Kaku Gothic New + Barlow
+   LAYOUT: 時計と潮曲線 → 3つの計器 → 釣行バー → 下に大きな「釣れた！」 */
+:root{color-scheme:light dark;--bg:light-dark(#eef4f2,#0b1c20);--card:light-dark(#ffffff,#122a30);--ink:light-dark(#0f2a2e,#e6f1ef);--mute:light-dark(#557072,#8fb0b0);--sea:light-dark(#0e5560,#5cc3c9);--seaT:light-dark(#d3e8e7,#1b4148);--line:light-dark(#d5e3e1,#21404a);--acc:#ff5a2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.num{font-family:"Barlow","Zen Kaku Gothic New",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 170px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+button{font:inherit;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.spot{font-weight:700;font-size:18px}.date{color:var(--mute);font-size:14px}.note{font-size:13px;color:var(--mute);margin:4px 0 12px}</style>
+<header class="top"><div class="spot">サンプル漁港</div><div class="date" id="date"></div></header>
+<p class="note">テスト版：潮位・天気・気温・風はサンプル値です。時刻と月の満ち欠けは実際の値を計算しています。</p>
+<style>.a2hs{display:none;margin:0 0 12px;padding:14px;border-radius:14px;border:2px solid var(--acc);background:var(--card)}.a2hs.on{display:block}.a2hs b{display:block;font-size:16px}.a2hs p{margin:6px 0 0;font-size:14px;color:var(--mute)}.a2hs ol{margin:6px 0 0;padding-left:1.4em;font-size:15px}.a2hs button{margin-top:8px;border:0;background:none;color:var(--mute);text-decoration:underline;padding:0}</style>
+<section class="a2hs" id="a2hs" aria-labelledby="a2hsT">
+  <b id="a2hsT">ホーム画面に追加してください</b>
+  <p>Safariで開いたままだと、7日間使わなかったときに記録と写真が自動で消えることがあります。ホーム画面に追加すると消えず、電波がない所でも開けます。</p>
+  <ol><li>画面下の共有ボタン（□に↑のマーク）をタップ</li><li>「ホーム画面に追加」をタップ</li><li>ホーム画面にできた「釣果記録」から開く</li></ol>
+  <button id="a2hsClose">今は閉じる</button>
+</section>
+
+<style>.hero{padding:18px 18px 10px}.clock{font-size:clamp(56px,18vw,84px);font-weight:600;line-height:1}.tideNow{display:flex;gap:8px;align-items:baseline;margin-top:8px;flex-wrap:wrap}.tideNow b{font-size:30px;font-weight:600}.dir{font-size:14px;padding:2px 10px;border-radius:99px;background:var(--seaT);color:var(--sea);font-weight:700}.fig{position:relative;height:160px;margin-top:6px}.fig svg{position:absolute;inset:0;width:100%;height:100%}.next{display:flex;gap:6px 16px;font-size:14px;color:var(--mute);padding-bottom:6px;flex-wrap:wrap}.next b{color:var(--ink);font-weight:600;white-space:nowrap}</style>
+<section class="card hero" aria-label="時刻と潮位">
+  <div class="clock num" id="clock">--:--</div>
+  <div class="tideNow"><span>潮位</span><b class="num" id="tide">--</b><span>cm</span><span class="dir" id="dir"></span></div>
+  <div class="fig" id="fig"></div>
+  <div class="next" id="next"></div>
+</section>
+
+<style>.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.g{padding:14px}.g h2{margin:0;font-size:13px;color:var(--mute);font-weight:500}.g .v{font-size:30px;font-weight:600;line-height:1.15;margin-top:4px;white-space:nowrap}.g .v small{font-size:15px;color:var(--mute);margin-left:2px;font-weight:500}.g .s{font-size:14px;color:var(--mute)}.row{display:flex;align-items:center;gap:10px}.wide{grid-column:1/-1}</style>
+<section class="grid">
+  <div class="card g"><h2>天気・気温</h2><div class="v num" id="temp">--<small>℃</small></div><div class="s" id="wx"></div></div>
+  <div class="card g"><h2>風</h2>
+    <div class="row"><svg width="34" height="34" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="none" stroke="var(--line)" stroke-width="2"/><path id="arr" d="M0 -12L6 7L0 3L-6 7Z" fill="var(--sea)"/></svg><div class="v num" id="wind">--<small>m/s</small></div></div>
+    <div class="s" id="windDir"></div></div>
+  <div class="card g wide"><h2>月の満ち欠け・潮回り</h2>
+    <div class="row" style="gap:16px;margin-top:6px"><svg id="moon" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="今日の月の形"></svg>
+    <div><div class="v" id="tideName" style="font-size:26px">--</div><div class="s" id="moonAge"></div></div></div></div>
+</section>
+
+<style>.sess{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-top:10px}.sess .t{font-size:15px}.sess .t b{font-size:22px;font-weight:600}.btn{border-radius:12px;border:2px solid var(--sea);background:transparent;color:var(--sea);font-weight:700;padding:0 16px;flex:none}.btn.end{background:var(--sea);color:var(--card)}.count{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:8px 2px 0}.pend{border-radius:99px;border:2px solid var(--acc);background:none;color:var(--acc);font-weight:700;font-size:14px;padding:0 14px}</style>
+<section class="card sess"><div class="t" id="sessText">釣りをしていません</div><button class="btn" id="sessBtn">釣りを開始</button></section>
+<div class="count" id="count">今日の釣果：0匹</div>
+<style>.menu{display:flex;gap:8px;margin-top:14px}.mbtn{flex:1;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:16px;min-height:52px}</style>
+<nav class="menu" aria-label="メニュー"><button class="mbtn" id="openRecs">記録の一覧</button><button class="mbtn" id="openLures">ルアーの登録</button></nav>
+
+</div>
+
+<style>.dock{position:fixed;left:0;right:0;bottom:0;padding:16px 16px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(transparent,var(--bg) 35%)}.catch{display:block;width:100%;max-width:528px;margin:0 auto;min-height:120px;border:0;border-radius:26px;background:var(--acc);color:#fff;font-size:40px;letter-spacing:.04em;font-weight:700;box-shadow:0 6px 0 #c23d17;transition:transform .08s,box-shadow .08s}.catch:active{transform:translateY(4px);box-shadow:0 2px 0 #c23d17}</style>
+<div class="dock"><button class="catch" id="catch">釣れた！</button></div>
+
+<style>.sheet{position:fixed;inset:0;background:rgb(0 0 0 / .45);display:none;align-items:flex-end;justify-content:center;z-index:10}.sheet.on{display:flex}.panel{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 20px)}.panel h3{margin:0 0 4px;font-size:19px}.panel p{margin:0 0 14px;color:var(--mute);font-size:14px}.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.opts button{min-height:54px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:17px}.cancel{width:100%;margin-top:8px;border:0;background:none;color:var(--mute)}.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:90vw;z-index:40}.toast.on{opacity:1}</style>
+<div class="sheet" id="sheet"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="sh">
+  <h3 id="sh">釣りを始めた時刻は？</h3>
+  <p>釣行がまだ始まっていなかったので、自動で開始します。</p>
+  <div class="opts" id="opts"><button data-m="0">今</button><button data-m="30">30分前</button><button data-m="60">1時間前</button><button data-m="120">2時間前</button></div>
+  <button class="cancel" id="cancel">やめる</button>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<style>.ask{z-index:28}.askOpts{display:grid;gap:8px}.askOpts button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:62px;border-radius:12px;border:2px solid var(--sea);background:var(--bg);color:var(--ink);padding:0 16px;text-align:left}.askOpts b{font-size:17px}.askOpts small{font-size:22px;font-weight:600;color:var(--sea)}</style>
+<div class="sheet ask" id="ask"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="askT">
+  <h3 id="askT">前回の釣りは何時に終わりましたか？</h3>
+  <p id="askP"></p>
+  <div class="askOpts" id="askOpts"></div>
+  <button class="cancel" id="askLater">あとで決める（一覧から直せます）</button>
+</div></div>
+
+<style>.entry .panel{max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:0}.entry .acts{position:sticky;bottom:0;background:var(--card);margin:12px -16px 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 14px);border-top:1px solid var(--line)}.eh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.eh h3{margin:0}.pos{font-size:13px;color:var(--mute)}.lab{font-size:14px;color:var(--mute);font-weight:700;margin:16px 0 6px}.fish{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fish button{min-height:58px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:18px;touch-action:manipulation}.fish button[aria-pressed=true]{border-color:var(--sea);background:var(--sea);color:var(--card)}.other{display:none;margin-top:8px;width:100%;min-height:52px;font:inherit;font-size:18px;padding:0 12px;border-radius:12px;border:2px solid var(--sea);background:var(--card);color:var(--ink)}.other.on{display:block}.step{display:flex;align-items:center;gap:10px}.step button{width:68px;min-height:60px;flex:none;border-radius:12px;border:2px solid var(--sea);background:transparent;color:var(--sea);font-size:30px;font-weight:700;line-height:1;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.step .val{flex:1;width:auto;min-height:60px;text-align:center;font-size:34px;font-weight:600;border:0;border-bottom:2px dashed var(--sea);border-radius:0;background:none;color:var(--ink);padding:4px 0}.step .val small{font-size:16px;color:var(--mute);margin-left:2px;font-weight:500}.hint{margin:6px 2px 0!important;font-size:13px!important;color:var(--mute)}.clear{min-height:40px;border:0;background:none;color:var(--mute);font-size:14px;text-decoration:underline;padding:4px 0}.memo{width:100%;min-height:72px;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}.acts{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:18px}.acts button{min-height:62px;border-radius:14px;font-weight:700;font-size:18px}.later{border:2px solid var(--line);background:none;color:var(--ink)}.save{border:0;background:var(--acc);color:#fff;font-size:22px!important}</style>
+<div class="sheet entry" id="entry"><div class="panel" id="ePanel" role="dialog" aria-modal="true" aria-labelledby="eT">
+  <div class="eh"><h3 id="eT">記録</h3><span class="pos" id="ePos"></span></div>
+  <div class="lab" id="fishLab">魚種</div>
+  <div class="fish" id="fish" role="group" aria-labelledby="fishLab"></div>
+  <input class="other" id="other" placeholder="魚の名前を入力" enterkeyhint="done" autocomplete="off" aria-label="魚の名前">
+  <div class="lab" id="sizeLab">サイズ</div>
+  <div class="step"><button id="sDn" aria-label="サイズを小さく">−</button><button class="val num" id="sVal" aria-live="polite" aria-label="サイズを数字で入力">--</button><button id="sUp" aria-label="サイズを大きく">＋</button></div>
+  <button class="clear" id="sClr">サイズを記録しない</button>
+  <div class="lab" id="cntLab">匹数</div>
+  <div class="step"><button id="cDn" aria-label="匹数を減らす">−</button><button class="val num" id="cVal" aria-label="匹数を数字で入力">1</button><button id="cUp" aria-label="匹数を増やす">＋</button></div>
+  <p class="hint">数字をタップすると、テンキーで直接入力できます</p>
+  <div class="lab" id="lureLab">ルアー</div>
+  <div class="lures" id="eLures" role="group" aria-labelledby="lureLab"></div>
+  <div class="lab">写真<span id="phCount"></span></div>
+  <div class="phs" id="phs"></div>
+  <div class="pbtns"><label class="pbtn"><input type="file" accept="image/*" capture="environment" id="camIn">撮影する</label><label class="pbtn"><input type="file" accept="image/*" multiple id="libIn">写真から選ぶ</label></div>
+  <div class="lab"><label for="memo">メモ</label></div>
+  <textarea class="memo" id="memo" placeholder="キーボードのマイクで音声入力もできます"></textarea>
+  <div class="acts"><button class="later" id="later">あとで入力</button><button class="save" id="save">保存</button></div>
+</div></div>
+
+<style>.lures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lures button,.litem{min-height:58px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;padding:6px 12px;touch-action:manipulation}.lures b,.litem b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.lures small,.litem small{display:block;font-size:12px;color:var(--mute);line-height:1.3}.lures button[aria-pressed=true]{border-color:var(--sea);background:var(--sea);color:var(--card)}.lures button[aria-pressed=true] small{color:inherit;opacity:.85}.lures .none,.lures .add{text-align:center;font-weight:700}.lures .add,.addL{border-style:dashed;color:var(--sea)}.lpage{z-index:15}.lpage .panel,.lform .panel{max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}.lform{z-index:30}.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.ph h3{margin:0}.close{border:0;background:none;color:var(--sea);font-weight:700;padding:0 6px}.addL{width:100%;min-height:58px;border-radius:12px;border:2px dashed;background:none;font-weight:700;font-size:17px;margin-bottom:10px}.llist{display:grid;gap:8px}.litem{width:100%}.empty{color:var(--mute);font-size:14px;text-align:center;padding:12px 0}.f label,.f .fl{display:block;font-size:14px;color:var(--mute);font-weight:700;margin:14px 0 6px}.f input{width:100%;min-height:52px;font:inherit;font-size:18px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg button,.chips button{border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:16px}.seg button[aria-pressed=true]{border-color:var(--sea);background:var(--sea);color:var(--card)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{min-height:40px;font-size:14px;padding:0 12px;border-radius:99px}.f details{margin-top:14px}.f summary{cursor:pointer;color:var(--sea);font-weight:700;min-height:44px;display:flex;align-items:center}.del{border:2px solid var(--line);background:none;color:#c23d17}</style>
+<style>.entry{z-index:25}.grp{margin-top:16px}.grp:first-child{margin-top:0}.gh{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:4px 2px 8px;min-height:44px}.gh b{font-size:17px}.gh small{display:block;font-size:14px;color:var(--mute)}.gh .ed{font-size:13px;color:var(--sea);font-weight:700;text-decoration:underline}.ritem{display:flex;gap:12px;align-items:center;width:100%;min-height:58px;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;padding:8px 12px}.ritem .rt{font-size:18px;font-weight:600;flex:none;width:3.2em}.ritem b{display:block;font-size:16px}.ritem small{display:block;font-size:13px;color:var(--mute);overflow-wrap:anywhere}.ritem .tag{display:inline-block;color:var(--acc)}.none0{margin:4px 2px;font-size:14px;color:var(--mute)}.f input:disabled{opacity:.5}</style>
+<style>.phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}.phs:empty{display:none}.phw{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--bg)}.phw .v{display:block;width:100%;height:100%;padding:0;border:0;background:none}.phw img{display:block;width:100%;height:100%;object-fit:cover}.phw .x{position:absolute;top:4px;right:4px;width:40px;height:40px;min-height:40px;border-radius:50%;border:0;background:rgb(0 0 0 / .6);color:#fff;font-size:18px;line-height:1}.pbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pbtn{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:12px;border:2px solid var(--sea);color:var(--sea);font-weight:700;font-size:17px;cursor:pointer;touch-action:manipulation}.pbtn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.pbtn:focus-within{outline:3px solid var(--acc);outline-offset:2px}.viewer{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:#000}.viewer.on{display:flex}.viewer img{max-width:100%;max-height:100%;object-fit:contain}.viewer .close{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:8px;border-radius:99px;background:rgb(0 0 0 / .55);color:#fff;padding:0 18px}</style>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="写真"><img id="vImg" alt="記録の写真"><button class="close" id="vClose">閉じる</button></div>
+
+<style>.kpad{z-index:35}.kpad h3{margin:0}.kpv{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:10px 0 12px;padding:6px;border-radius:12px;background:var(--bg)}.kpv b{font-size:52px;font-weight:600;line-height:1.1}.kpv b.fresh{opacity:.4}.kpv span{font-size:18px;color:var(--mute)}.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.keys button{min-height:68px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:32px;font-weight:600;touch-action:manipulation;user-select:none;-webkit-user-select:none}.keys button:active{background:var(--seaT)}.keys .fn{font-size:18px;font-weight:700;color:var(--mute)}</style>
+<div class="sheet kpad" id="kpad"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="kpT">
+  <h3 id="kpT">サイズを入力</h3>
+  <div class="kpv" aria-live="polite"><b class="num" id="kpV">--</b><span id="kpU">cm</span></div>
+  <div class="keys num" id="keys"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="fn" data-k="c">クリア</button><button data-k="0">0</button><button class="fn" data-k="b" aria-label="1文字消す">⌫</button></div>
+  <div class="acts"><button class="later" id="kpNo">やめる</button><button class="save" id="kpOk">決定</button></div>
+</div></div>
+
+<div class="sheet lpage" id="recPage"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="rpT">
+  <div class="ph"><h3 id="rpT">記録の一覧</h3><button class="close" id="rpClose">閉じる</button></div>
+  <div id="rList"></div>
+</div></div>
+
+<div class="sheet lform" id="sessForm"><div class="panel f" role="dialog" aria-modal="true" aria-labelledby="sfT">
+  <div class="ph"><h3 id="sfT">釣行の時刻を修正</h3><button class="close" id="sfClose">やめる</button></div>
+  <label for="sfStart">開始</label><input type="datetime-local" id="sfStart">
+  <label for="sfEnd">終了</label><input type="datetime-local" id="sfEnd">
+  <p class="empty" id="sfNote" style="text-align:left"></p>
+  <div class="acts" style="grid-template-columns:1fr"><button class="save" id="sfSave">保存</button></div>
+</div></div>
+
+<div class="sheet lpage" id="lurePage"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="lpT">
+  <div class="ph"><h3 id="lpT">ルアー</h3><button class="close" id="lpClose">閉じる</button></div>
+  <button class="addL" id="lpAdd">＋ ルアーを登録</button>
+  <div class="llist" id="lList"></div>
+</div></div>
+
+<div class="sheet lform" id="lureForm"><div class="panel f" role="dialog" aria-modal="true" aria-labelledby="lfT">
+  <div class="ph"><h3 id="lfT">ルアーを登録</h3><button class="close" id="lfClose">やめる</button></div>
+  <label for="lName">ルアー名称（必須）</label>
+  <input id="lName" autocomplete="off" enterkeyhint="next" placeholder="商品名など">
+  <div class="two">
+    <div><label for="lSize">サイズ（mm）</label><input id="lSize" class="num" inputmode="numeric" autocomplete="off"></div>
+    <div><label for="lWeight">ウェイト（g）</label><input id="lWeight" class="num" inputmode="decimal" autocomplete="off"></div>
+  </div>
+  <div class="fl" id="lRangeLab">泳ぐレンジ</div>
+  <div class="seg" id="lRange" role="group" aria-labelledby="lRangeLab"><button data-r="表層">表層</button><button data-r="中層">中層</button><button data-r="底層">底層</button></div>
+  <label for="lColor">カラー</label>
+  <input id="lColor" autocomplete="off" enterkeyhint="done" placeholder="例：チャート、イワシ">
+  <div class="chips" id="lChips"></div>
+  <details id="lMore"><summary>詳しく入力（潜行深度）</summary>
+    <label for="lDepth">潜行深度（cm）：表層から何cm潜るか</label><input id="lDepth" class="num" inputmode="numeric" autocomplete="off">
+  </details>
+  <div class="acts"><button class="del" id="lfDel">削除</button><button class="save" id="lfSave">保存</button></div>
+</div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const hm = d => `${d.getHours()}:${pad(d.getMinutes())}`;
+const WEEK = ['日','月','火','水','木','金','土'];
+const DIRS = ['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'];
+const SAMPLE = {temp: 11, wx: '晴れ', wind: 3.2, windDeg: 22.5};
+
+/* サンプルの潮位：その日の0時からの時間 h での高さ（cm） */
+const tideH = h => 110 + 65 * Math.cos(2 * Math.PI * (h - 5.2) / 12.42) + 18 * Math.cos(2 * Math.PI * (h - 17) / 24);
+const midnight = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const hoursNow = () => (new Date() - midnight()) / 36e5;
+const atHour = h => new Date(midnight().getTime() + h * 36e5);
+
+function extremes(from, to) {
+  const out = []; const step = 1 / 60;
+  for (let h = from + step; h < to; h += step) {
+    const a = tideH(h - step), b = tideH(h), c = tideH(h + step);
+    if (b > a && b >= c) out.push({h, v: b, hi: true});
+    if (b < a && b <= c) out.push({h, v: b, hi: false});
+  }
+  return out;
+}
+
+/* 月齢：基準の新月（2000年1月6日）からの経過日数 */
+const SYN = 29.530588853, REF = Date.UTC(2000, 0, 6, 18, 14);
+const moonAge = d => { let a = ((d - REF) / 864e5) % SYN; return a < 0 ? a + SYN : a; };
+const TN = ['大潮','大潮','大潮','中潮','中潮','中潮','中潮','小潮','小潮','小潮','長潮','若潮','中潮','中潮','大潮','大潮','大潮','大潮','中潮','中潮','中潮','中潮','小潮','小潮','小潮','長潮','若潮','中潮','中潮','大潮'];
+const phaseName = a => a < 1.5 || a > 28 ? '新月' : a < 5 ? '三日月' : a < 6.4 ? '上弦前' : a < 8.4 ? '上弦の月' : a < 13.8 ? '満月前' : a < 15.8 ? '満月' : a < 21.1 ? '下弦前' : a < 23.1 ? '下弦の月' : '新月前';
+
+function drawMoon() {
+  const a = moonAge(new Date()), p = a / SYN, k = Math.cos(2 * Math.PI * p), rx = (Math.abs(k) * 28).toFixed(2);
+  const wax = p < 0.5, s1 = wax ? 1 : 0, s2 = wax ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
+  $('moon').innerHTML = `<circle cx="32" cy="32" r="28" fill="#24414a"/><path d="M32 4A28 28 0 0 ${s1} 32 60A${rx} 28 0 0 ${s2} 32 4Z" fill="#f6ebbd"/><circle cx="32" cy="32" r="28" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
+  $('tideName').textContent = TN[Math.floor(a) % 30];
+  $('moonAge').textContent = `月齢 ${a.toFixed(1)}・${phaseName(a)}（潮回りは月齢からの目安）`;
+}
+
+function drawTide() {
+  const s = $('fig'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const L = 30, R = 8, T = 22, B = 22, iw = W - L - R, ih = H - T - B;
+  const pts = []; for (let h = 0; h <= 24; h += 0.25) pts.push([h, tideH(h)]);
+  const vs = pts.map(p => p[1]), lo = Math.min(...vs) - 10, hi = Math.max(...vs) + 10;
+  const X = h => L + h / 24 * iw, Y = v => T + (1 - (v - lo) / (hi - lo)) * ih;
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join('');
+  const now = hoursNow(), nv = tideH(now), small = W < 360;
+  const ticks = [0, 6, 12, 18, 24].map(h => `<line x1="${X(h)}" x2="${X(h)}" y1="${T}" y2="${T + ih}" stroke="var(--line)"/><text x="${X(h)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mute)">${h}時</text>`).join('');
+  const ex = extremes(0, 24).map(e => { const x = X(e.h), y = Y(e.v);
+    return `<circle cx="${x}" cy="${y}" r="3" fill="var(--sea)"/>` + (small ? '' : `<text x="${Math.min(Math.max(x, L + 24), W - 28)}" y="${e.hi ? y - 8 : y + 16}" text-anchor="middle" font-size="12" fill="var(--mute)">${e.hi ? '満' : '干'} ${hm(atHour(e.h))}</text>`); }).join('');
+  s.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="今日の潮位の変化（サンプル）">
+    <text x="0" y="${Y(hi - 10) + 4}" font-size="11" fill="var(--mute)">${Math.round(hi - 10)}</text>
+    <text x="0" y="${Y(lo + 10) + 4}" font-size="11" fill="var(--mute)">${Math.round(lo + 10)}</text>
+    ${ticks}<path d="${line}L${X(24)} ${T + ih}L${X(0)} ${T + ih}Z" fill="var(--seaT)"/><path d="${line}" fill="none" stroke="var(--sea)" stroke-width="2.5"/>${ex}
+    <line x1="${X(now)}" x2="${X(now)}" y1="${T - 6}" y2="${T + ih}" stroke="var(--acc)" stroke-width="2"/>
+    <circle cx="${X(now)}" cy="${Y(nv)}" r="6" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/></svg>`;
+}
+
+/* 釣行と釣果（テスト用：この端末のブラウザ内だけに保存） */
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
+let st = load('fishHome', {start: null});
+const save = () => { try { localStorage.setItem('fishHome', JSON.stringify(st)); } catch (e) {} };
+if (st.start && st.lastOp == null) st.lastOp = Date.now();   /* 前の版で始めた釣行には操作時刻がないので今にしておく */
+
+/* 釣果の記録：1回「釣れた！」を押すごとに1件 */
+const FISH = ['シーバス', 'アジ', 'メバル', 'クロダイ'];
+let recs = load('fishRecords', []);
+let pref = load('fishPrefs', {fish: null, size: null});
+const saveRecs = () => { try { localStorage.setItem('fishRecords', JSON.stringify(recs)); } catch (e) { toast('保存できませんでした（保存領域がいっぱいの可能性）'); } };
+const savePref = () => { try { localStorage.setItem('fishPrefs', JSON.stringify(pref)); } catch (e) {} };
+/* 終わった釣行：{id, start, end}。釣れなかった釣行も分析に使うため残す */
+let sessions = load('fishSessions', []);
+const saveSessions = () => { try { localStorage.setItem('fishSessions', JSON.stringify(sessions)); } catch (e) { toast('保存できませんでした（保存領域がいっぱいの可能性）'); } };
+let lures = load('fishLures', []);
+const saveLures = () => { try { localStorage.setItem('fishLures', JSON.stringify(lures)); } catch (e) { toast('保存できませんでした（保存領域がいっぱいの可能性）'); } };
+const lureById = id => lures.find(l => l.id === id);
+/* 使った回数の多い順。削除したルアーは出さない */
+const liveLures = () => {
+  const use = {}; recs.forEach(r => { if (r.lure) use[r.lure] = (use[r.lure] || 0) + 1; });
+  return lures.filter(l => !l.deleted).map(l => ({...l, use: use[l.id] || 0})).sort((a, b) => b.use - a.use || b.id - a.id);
+};
+const lureSub = l => [l.color, l.range, l.size != null && `${l.size}mm`, l.weight != null && `${l.weight}g`].filter(Boolean).join('・');
+const isToday = t =>new Date(t).toDateString() === new Date().toDateString();
+recs.forEach(r => { if (r.posNote === '取得中') r.posNote = '取得できませんでした'; });
+
+let tt;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+const dur = ms => { const m = Math.max(0, Math.floor(ms / 6e4)); return `${Math.floor(m / 60)}時間${pad(m % 60)}分`; };
+
+function renderSession() {
+  const b = $('sessBtn');
+  if (st.start) { $('sessText').innerHTML = `釣行中 <b class="num">${dur(Date.now() - st.start)}</b>`; b.textContent = '終了'; b.classList.add('end'); }
+  else { $('sessText').textContent = '釣りをしていません'; b.textContent = '釣りを開始'; b.classList.remove('end'); }
+  const n = recs.filter(r => isToday(r.t)).reduce((s, r) => s + (r.count || 1), 0);
+  const pend = recs.filter(r => !r.fish).length;
+  const html = `<span>今日の釣果：${n}匹</span>` + (pend ? `<button class="pend" id="pend">未入力 ${pend}件を入力する</button>` : '');
+  if (html !== countHtml) { $('count').innerHTML = html; countHtml = html; }
+}
+let countHtml = '';
+
+/* 「釣れた！」：まず日時を保存し、位置はあとから書き足す */
+function newRecord() {
+  const r = {id: Date.now(), t: Date.now(), pos: null, posNote: '取得中', fish: null, size: null, count: 1, memo: '', sess: st.start ? (st.id ?? st.start) : null};
+  recs.push(r); saveRecs(); renderSession(); getPos(r); openEntry(r);
+}
+
+function getPos(r) {
+  const fail = note => { r.posNote = note; saveRecs(); drawPos(); };
+  if (!('geolocation' in navigator) || !window.isSecureContext) return fail('取得できません（この開き方では使えません）');
+  navigator.geolocation.getCurrentPosition(p => {
+    r.pos = {lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy)};
+    r.posNote = ''; saveRecs(); drawPos();
+  }, e => fail(e.code === 1 ? '位置情報が許可されていません' : '取得できませんでした'), {enableHighAccuracy: true, timeout: 20000, maximumAge: 60000});
+}
+
+/* 記録入力の画面 */
+let cur = null, ef = {}, otherMode = false;
+
+function fishOrder() {
+  const freq = {}; recs.forEach(r => { if (r.fish) freq[r.fish] = (freq[r.fish] || 0) + 1; });
+  let list = [...new Set([...FISH, ...Object.keys(freq)])].sort((a, b) => (freq[b] || 0) - (freq[a] || 0));
+  if (pref.fish) list = [pref.fish, ...list.filter(f => f !== pref.fish)];
+  return list.slice(0, 9);
+}
+
+function drawFish() {
+  const box = $('fish'), list = fishOrder(); box.textContent = '';
+  if (ef.fish && !list.includes(ef.fish)) otherMode = true;
+  list.forEach(f => {
+    const b = document.createElement('button'); b.textContent = f; b.dataset.f = f;
+    b.setAttribute('aria-pressed', String(!otherMode && ef.fish === f)); box.append(b);
+  });
+  const o = document.createElement('button'); o.textContent = 'その他'; o.dataset.f = '';
+  o.setAttribute('aria-pressed', String(otherMode)); box.append(o);
+  $('other').classList.toggle('on', otherMode);
+  if (otherMode) $('other').value = ef.fish || '';
+}
+
+function drawSize() {
+  $('sizeLab').textContent = ef.count >= 2 ? '最大サイズ（いちばん大きい魚）' : 'サイズ';
+  $('sVal').innerHTML = ef.size == null ? '--<small>cm</small>' : `${ef.size}<small>cm</small>`;
+  $('sClr').style.visibility = ef.size == null ? 'hidden' : 'visible';
+}
+function drawCount() { $('cVal').textContent = ef.count; drawSize(); }
+function drawPos() {
+  if (!cur) return;
+  $('ePos').textContent = cur.pos ? `位置 ✓（誤差 約${cur.pos.acc}m）` : `位置：${cur.posNote || 'なし'}`;
+}
+
+function openEntry(r) {
+  cur = r; otherMode = false;
+  const pl = lureById(pref.lure);
+  ef = {fish: r.fish || pref.fish, size: r.fish ? r.size : pref.size, count: r.count || 1,
+        lure: 'lure' in r ? r.lure : (pl && !pl.deleted ? pl.id : null), photos: (r.photos || []).slice()};
+  const d = new Date(r.t);
+  $('eT').textContent = `記録 ${isToday(r.t) ? '' : `${d.getMonth() + 1}/${d.getDate()} `}${hm(d)}`;
+  $('memo').value = r.memo || '';
+  /* 保存済みの記録を開いたときは「修正」になり、左のボタンは「削除」 */
+  editMode = !!r.fish;
+  $('later').textContent = editMode ? '削除' : 'あとで入力';
+  $('later').className = editMode ? 'del' : 'later';
+  drawFish(); drawCount(); drawPos(); drawLures(); drawPhotos();
+  $('entry').classList.add('on'); $('ePanel').scrollTop = 0;
+}
+let editMode = false;
+
+/* 写真：大きいデータなので、記録とは別の保存場所（IndexedDB）に入れる。
+   使えないとき（ファイルを直接開いたときなど）は、表示中だけメモリーに置く */
+const PH = (() => {
+  let dbp, warned = false; const mem = new Map();
+  const open = () => dbp ??= new Promise((res, rej) => {
+    try { const q = indexedDB.open('fishPhotos', 1);
+      q.onupgradeneeded = () => q.result.createObjectStore('photos', {keyPath: 'id'});
+      q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+    } catch (e) { rej(e); }
+  });
+  const run = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => {
+    const t = db.transaction('photos', mode), r = fn(t.objectStore('photos'));
+    t.oncomplete = () => res(r.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); };
+  return {
+    put: async p => { try { await run('readwrite', s => s.put(p)); } catch (e) { mem.set(p.id, p); if (!warned) { warned = true; toast('写真をこの端末に保存できませんでした（今だけ表示できます）'); } } },
+    get: async id => { if (mem.has(id)) return mem.get(id); try { return await run('readonly', s => s.get(id)); } catch (e) { return null; } },
+    del: async id => { mem.delete(id); try { await run('readwrite', s => s.delete(id)); } catch (e) {} }
+  };
+})();
+
+/* 写真を縮小する（長い辺 max px の JPEG に）。容量を抑えるため */
+function shrink(file, max, q) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(b => b ? res(b) : rej(new Error('変換できません')), 'image/jpeg', q);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('読み込めません')); };
+    img.src = url;
+  });
+}
+
+const MAX_PHOTOS = 10;
+let thumbUrls = [];
+function drawPhotos() {
+  thumbUrls.forEach(u => URL.revokeObjectURL(u)); thumbUrls = [];
+  const box = $('phs'); box.textContent = '';
+  ef.photos.forEach((id, i) => {
+    const w = el('div', 'phw'), v = el('button', 'v'), img = document.createElement('img');
+    v.dataset.id = id; v.setAttribute('aria-label', `写真${i + 1}を大きく見る`); img.alt = '';
+    const x = el('button', 'x', '✕'); x.dataset.del = id; x.setAttribute('aria-label', `写真${i + 1}を外す`);
+    v.append(img); w.append(v, x); box.append(w);
+    PH.get(id).then(p => { if (p) { const u = URL.createObjectURL(p.thumb); thumbUrls.push(u); img.src = u; } });
+  });
+  $('phCount').textContent = ef.photos.length ? `（${ef.photos.length}枚）` : '';
+}
+
+async function addPhotos(files) {
+  const rec = cur; if (!rec || !files.length) return;
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  const room = MAX_PHOTOS - ef.photos.length;
+  if (room <= 0) return toast(`写真は1件に${MAX_PHOTOS}枚までです`);
+  const list = [...files].slice(0, room);
+  toast('写真を取り込んでいます…');
+  let ok = 0;
+  for (const f of list) {
+    try {
+      const big = await shrink(f, 1600, 0.8), thumb = await shrink(big, 320, 0.7);
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      await PH.put({id, blob: big, thumb, t: Date.now()});
+      if (cur !== rec) { PH.del(id); return; }   /* 取り込み中に画面を閉じたとき */
+      ef.photos.push(id); ok++; drawPhotos();
+    } catch (e) { toast('読み込めない写真がありました'); }
+  }
+  if (ok) toast(`写真を${ok}枚追加しました${files.length > list.length ? `（${MAX_PHOTOS}枚までのため一部は入れていません）` : ''}`);
+}
+/* 保存するときに確定：外した写真を消す */
+function commitPhotos(r) { (r.photos || []).filter(id => !ef.photos.includes(id)).forEach(id => PH.del(id)); r.photos = ef.photos.slice(); }
+/* 修正をやめたとき：新しく足した写真だけ消す */
+function discardPhotos(r) { ef.photos.filter(id => !(r.photos || []).includes(id)).forEach(id => PH.del(id)); }
+
+['camIn', 'libIn'].forEach(k => $(k).addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; addPhotos(fs); }));
+$('phs').addEventListener('click', e => {
+  const x = e.target.closest('[data-del]');
+  if (x) { ef.photos = ef.photos.filter(id => id !== x.dataset.del); drawPhotos(); return; }
+  const v = e.target.closest('.v'); if (v) openViewer(v.dataset.id);
+});
+
+/* 写真を大きく見る */
+let viewUrl = null;
+async function openViewer(id) {
+  const p = await PH.get(id); if (!p) return;
+  viewUrl = URL.createObjectURL(p.blob); $('vImg').src = viewUrl; $('viewer').classList.add('on');
+}
+function closeViewer() { $('viewer').classList.remove('on'); $('vImg').removeAttribute('src'); if (viewUrl) URL.revokeObjectURL(viewUrl); viewUrl = null; }
+$('viewer').addEventListener('click', closeViewer);
+
+function closeEntry() {
+  $('entry').classList.remove('on'); cur = null; renderSession();
+  if ($('recPage').classList.contains('on')) drawRecPage();
+}
+
+function saveEntry() {
+  const f = (ef.fish || '').trim();
+  if (!f) { toast('魚種を選んでください'); return; }
+  const wasEdit = editMode;
+  Object.assign(cur, {fish: f, size: ef.size, count: ef.count, lure: ef.lure, memo: $('memo').value.trim(), saved: Date.now()});
+  commitPhotos(cur); saveRecs();
+  /* 「前回の魚・サイズ・ルアー」は、いちばん新しい記録のときだけ更新する */
+  if (cur === recs[recs.length - 1]) { pref = {fish: f, size: ef.size ?? pref.size, lure: ef.lure}; savePref(); }
+  closeEntry();
+  toast(`${wasEdit ? '修正' : '保存'}しました：${f}${ef.size != null ? ` ${ef.size}cm` : ''}${ef.count > 1 ? ` ×${ef.count}匹` : ''}`);
+}
+
+function deleteRecord() {
+  if (!cur) return;
+  const d = new Date(cur.t);
+  if (!confirm(`${d.getMonth() + 1}/${d.getDate()} ${hm(d)} の「${cur.fish}」の記録を削除しますか？\n削除すると元に戻せません。`)) return;
+  const gone = cur; recs = recs.filter(x => x !== gone); saveRecs();
+  new Set([...(gone.photos || []), ...ef.photos]).forEach(id => PH.del(id));
+  closeEntry(); toast('記録を削除しました');
+}
+
+/* 閉じる（修正中なら変更を捨てる、新しい記録なら「あとで入力」と同じ） */
+const dismissEntry = () => { if (editMode) { discardPhotos(cur); closeEntry(); } else later(); };
+
+function later() {
+  if (!cur) return;
+  cur.count = ef.count; cur.lure = ef.lure; cur.memo = $('memo').value.trim(); commitPhotos(cur); saveRecs();
+  closeEntry(); toast('日時と位置を保存しました。あとで入力できます');
+}
+
+/* ＋／−ボタン：長押しで連続して変わる */
+function hold(btn, fn) {
+  let t1, t2; const stop = () => { clearTimeout(t1); clearInterval(t2); };
+  btn.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); fn(); t1 = setTimeout(() => { t2 = setInterval(fn, 80); }, 450); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stop));
+  btn.addEventListener('click', e => { if (e.detail === 0) fn(); });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+hold($('sUp'), () => { ef.size = ef.size == null ? (pref.size || 20) : clamp(ef.size + 1, 1, 300); drawSize(); });
+hold($('sDn'), () => { ef.size = ef.size == null ? (pref.size || 20) : clamp(ef.size - 1, 1, 300); drawSize(); });
+hold($('cUp'), () => { ef.count = clamp(ef.count + 1, 1, 999); drawCount(); });
+hold($('cDn'), () => { ef.count = clamp(ef.count - 1, 1, 999); drawCount(); });
+$('sClr').addEventListener('click', () => { ef.size = null; drawSize(); });
+/* 大きなテンキー：サイズ・匹数の数字をタップすると開く */
+let kp = null;
+function openPad(kind) {
+  kp = {kind, val: String(kind === 'size' ? (ef.size ?? '') : ef.count), fresh: true};
+  $('kpT').textContent = kind === 'size' ? `${ef.count >= 2 ? '最大サイズ' : 'サイズ'}を入力` : '匹数を入力';
+  $('kpU').textContent = kind === 'size' ? 'cm' : '匹';
+  drawPad(); $('kpad').classList.add('on');
+}
+/* 開いた直後は今の数字を薄く表示し、最初に押した数字から入れ直しになる */
+function drawPad() { $('kpV').textContent = kp.val || '--'; $('kpV').classList.toggle('fresh', kp.fresh && kp.val !== ''); }
+const closePad = () => { $('kpad').classList.remove('on'); kp = null; };
+$('sVal').addEventListener('click', () => openPad('size'));
+$('cVal').addEventListener('click', () => openPad('count'));
+$('keys').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !kp) return;
+  const k = b.dataset.k;
+  if (k === 'c') kp.val = '';
+  else if (k === 'b') kp.val = kp.fresh ? '' : kp.val.slice(0, -1);
+  else { if (kp.fresh) kp.val = ''; if (kp.val.length < 3) kp.val = (kp.val === '0' ? '' : kp.val) + k; }
+  kp.fresh = false; drawPad();
+});
+$('kpOk').addEventListener('click', () => {
+  const n = parseInt(kp.val, 10);
+  if (kp.kind === 'size') {
+    if (kp.val === '') ef.size = null;
+    else if (!(n >= 1)) return toast('1cm以上の数を入れてください');
+    else ef.size = clamp(n, 1, 300);
+    drawSize();
+  } else {
+    if (!(n >= 1)) return toast('1匹以上の数を入れてください');
+    ef.count = clamp(n, 1, 999); drawCount();
+  }
+  closePad();
+});
+$('kpNo').addEventListener('click', closePad);
+$('kpad').addEventListener('click', e => { if (e.target.id === 'kpad') closePad(); });
+$('fish').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.f) { otherMode = false; ef.fish = b.dataset.f; drawFish(); }
+  else { otherMode = true; ef.fish = ''; drawFish(); $('other').focus(); }
+});
+$('other').addEventListener('input', () => { ef.fish = $('other').value; });
+$('other').addEventListener('keydown', e => { if (e.key === 'Enter') $('other').blur(); });
+$('save').addEventListener('click', saveEntry);
+$('later').addEventListener('click', () => editMode ? deleteRecord() : later());
+$('entry').addEventListener('click', e => { if (e.target.id === 'entry') dismissEntry(); });
+$('count').addEventListener('click', e => { if (e.target.closest('#pend')) { const p = recs.find(r => !r.fish); if (p) openEntry(p); } });
+/* 記録入力のルアー欄：前回のルアーが選ばれた状態で出る */
+function drawLures() {
+  const box = $('eLures'); box.textContent = '';
+  const list = liveLures(), sel = lureById(ef.lure);
+  if (sel && sel.deleted) list.unshift(sel);
+  const mk = (cls, id, name, sub) => {
+    const b = document.createElement('button'); if (cls) b.className = cls; b.dataset.id = id;
+    const n = document.createElement('b'); n.textContent = name; b.append(n);
+    if (sub) { const s = document.createElement('small'); s.textContent = sub; b.append(s); }
+    return b;
+  };
+  list.forEach(l => { const b = mk('', l.id, l.name, lureSub(l)); b.setAttribute('aria-pressed', String(ef.lure === l.id)); box.append(b); });
+  const none = mk('none', '', 'なし'); none.setAttribute('aria-pressed', String(ef.lure == null)); box.append(none);
+  box.append(mk('add', 'add', '＋ 新しいルアー'));
+}
+$('eLures').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.id === 'add') return openLureForm(null, true);
+  ef.lure = b.dataset.id ? Number(b.dataset.id) : null; drawLures();
+});
+
+/* ルアーの一覧画面 */
+function drawLurePage() {
+  const box = $('lList'), list = liveLures(); box.textContent = '';
+  if (!list.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = 'まだ登録がありません。よく使うルアーを登録しておくと、釣れたときにボタンで選べます。'; box.append(p); return; }
+  list.forEach(l => {
+    const b = document.createElement('button'); b.className = 'litem'; b.dataset.id = l.id;
+    const n = document.createElement('b'); n.textContent = l.name;
+    const s = document.createElement('small'); s.textContent = [lureSub(l), `使用 ${l.use}回`].filter(Boolean).join('　');
+    b.append(n, s); box.append(b);
+  });
+}
+$('openLures').addEventListener('click', () => { drawLurePage(); $('lurePage').classList.add('on'); });
+
+/* 記録の一覧：釣行ごとにまとめ、新しい順に並べる */
+const dayLabel = t => { const d = new Date(t); return `${d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '年' : ''}${d.getMonth() + 1}月${d.getDate()}日（${WEEK[d.getDay()]}）`; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function drawRecPage() {
+  const box = $('rList'); box.textContent = '';
+  const groups = new Map();
+  sessions.forEach(s => groups.set('s' + s.id, {s, recs: []}));
+  if (st.start) { const id = st.id ?? st.start; groups.set('s' + id, {s: {id, start: st.start, end: null, live: true}, recs: []}); }
+  recs.forEach(r => {
+    let k = r.sess != null && groups.has('s' + r.sess) ? 's' + r.sess : 'd' + new Date(r.t).toDateString();
+    if (!groups.has(k)) groups.set(k, {s: null, recs: []});
+    groups.get(k).recs.push(r);
+  });
+  const list = [...groups.values()].map(g => ({...g, key: g.s ? g.s.start : Math.min(...g.recs.map(r => r.t))})).sort((a, b) => b.key - a.key);
+  if (!list.length) { box.append(el('p', 'empty', 'まだ記録がありません。')); return; }
+  list.forEach(g => {
+    const sec = el('section', 'grp');
+    const n = g.recs.reduce((s, r) => s + (r.count || 1), 0);
+    let head;
+    if (g.s) {
+      head = el('button', 'gh'); head.dataset.sid = g.s.id;
+      const time = g.s.live ? `釣行中 ${hm(new Date(g.s.start))}〜` : `釣行 ${hm(new Date(g.s.start))}〜${hm(new Date(g.s.end))}${g.s.tentative ? '（仮）' : ''}（${dur(g.s.end - g.s.start)}）`;
+      head.append(el('b', '', dayLabel(g.s.start)), el('small', '', `${time}・${n}匹`), el('span', 'ed', '時刻を修正'));
+    } else {
+      head = el('div', 'gh');
+      head.append(el('b', '', dayLabel(g.key)), el('small', '', `釣行の記録なし・${n}匹`));
+    }
+    sec.append(head);
+    if (!g.recs.length) sec.append(el('p', 'none0', 'この釣行では釣れませんでした'));
+    g.recs.slice().sort((a, b) => b.t - a.t).forEach(r => {
+      const b = el('button', 'ritem'); b.dataset.id = r.id;
+      const main = el('div');
+      if (r.fish) main.append(el('b', '', `${r.fish}${r.count > 1 ? ` ×${r.count}匹` : ''}`));
+      else main.append(el('b', 'tag', '未入力'));
+      const l = lureById(r.lure);
+      const sub = [r.size != null && `${r.count > 1 ? '最大' : ''}${r.size}cm`, l && l.name, r.photos && r.photos.length && `写真${r.photos.length}枚`, r.memo].filter(Boolean).join('・');
+      if (sub) main.append(el('small', '', sub));
+      b.append(el('span', 'rt num', hm(new Date(r.t))), main);
+      sec.append(b);
+    });
+    box.append(sec);
+  });
+}
+$('openRecs').addEventListener('click', () => { drawRecPage(); $('recPage').classList.add('on'); $('recPage').querySelector('.panel').scrollTop = 0; });
+$('rpClose').addEventListener('click', () => $('recPage').classList.remove('on'));
+$('recPage').addEventListener('click', e => { if (e.target.id === 'recPage') $('recPage').classList.remove('on'); });
+$('rList').addEventListener('click', e => {
+  const h = e.target.closest('.gh[data-sid]'); if (h) return openSessForm(Number(h.dataset.sid));
+  const b = e.target.closest('.ritem'); if (!b) return;
+  const r = recs.find(x => x.id === Number(b.dataset.id)); if (r) openEntry(r);
+});
+
+/* 釣行の開始・終了時刻の修正 */
+let sfId = null;
+const toInput = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+function openSessForm(id) {
+  sfId = id;
+  const live = st.start && (st.id ?? st.start) === id, s = live ? {start: st.start} : sessions.find(x => x.id === id);
+  if (!s) return;
+  $('sfStart').value = toInput(s.start);
+  $('sfEnd').value = live ? '' : toInput(s.end);
+  $('sfEnd').disabled = live;
+  $('sfNote').textContent = live ? '釣行中のため、終了時刻はホームの「終了」ボタンで記録されます。' : '';
+  $('sessForm').classList.add('on');
+}
+$('sfClose').addEventListener('click', () => $('sessForm').classList.remove('on'));
+$('sessForm').addEventListener('click', e => { if (e.target.id === 'sessForm') $('sessForm').classList.remove('on'); });
+$('sfSave').addEventListener('click', () => {
+  const live = st.start && (st.id ?? st.start) === sfId;
+  const start = new Date($('sfStart').value).getTime(), end = live ? null : new Date($('sfEnd').value).getTime();
+  if (!isFinite(start)) return toast('開始時刻を入れてください');
+  if (start > Date.now()) return toast('開始時刻が未来になっています');
+  if (!live && !(isFinite(end) && end > start)) return toast('終了時刻は開始より後にしてください');
+  if (live) { st.start = start; save(); }
+  else { const s = sessions.find(x => x.id === sfId); s.start = start; s.end = end; delete s.tentative; saveSessions(); }
+  $('sessForm').classList.remove('on'); drawRecPage(); renderSession(); toast('釣行の時刻を修正しました');
+});
+$('lpClose').addEventListener('click', () => $('lurePage').classList.remove('on'));
+$('lurePage').addEventListener('click', e => { if (e.target.id === 'lurePage') $('lurePage').classList.remove('on'); });
+$('lpAdd').addEventListener('click', () => openLureForm(null, false));
+$('lList').addEventListener('click', e => { const b = e.target.closest('.litem'); if (b) openLureForm(lureById(Number(b.dataset.id)), false); });
+
+/* ルアーの登録・修正 */
+let lf = null, lfRange = null, lfFromEntry = false;
+const toHalf = s => s.replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+const num = id => { const v = parseFloat(toHalf($(id).value)); return isFinite(v) && v >= 0 ? v : null; };
+const drawRange = () => $('lRange').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.r === lfRange)));
+
+function openLureForm(l, fromEntry) {
+  lf = l; lfFromEntry = fromEntry; lfRange = l ? l.range : null;
+  $('lfT').textContent = l ? 'ルアーを修正' : 'ルアーを登録';
+  $('lName').value = l ? l.name : '';
+  $('lSize').value = l && l.size != null ? l.size : '';
+  $('lWeight').value = l && l.weight != null ? l.weight : '';
+  $('lColor').value = l ? l.color || '' : '';
+  $('lDepth').value = l && l.depth != null ? l.depth : '';
+  $('lMore').open = !!(l && l.depth != null);
+  $('lfDel').hidden = !l; $('lfDel').parentElement.style.gridTemplateColumns = l ? '' : '1fr';
+  /* 一度入れたカラーを候補として出す */
+  const cnt = {}; lures.forEach(x => { if (x.color) cnt[x.color] = (cnt[x.color] || 0) + 1; });
+  const chips = $('lChips'); chips.textContent = '';
+  Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 12).forEach(c => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = c; chips.append(b);
+  });
+  drawRange();
+  $('lureForm').classList.add('on'); $('lureForm').querySelector('.panel').scrollTop = 0;
+  if (!l) setTimeout(() => $('lName').focus(), 50);
+}
+const closeLureForm = () => { $('lureForm').classList.remove('on'); lf = null; };
+
+$('lRange').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lfRange = lfRange === b.dataset.r ? null : b.dataset.r; drawRange(); });
+$('lChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $('lColor').value = b.textContent; });
+$('lName').addEventListener('keydown', e => { if (e.key === 'Enter') $('lSize').focus(); });
+$('lColor').addEventListener('keydown', e => { if (e.key === 'Enter') $('lColor').blur(); });
+$('lfClose').addEventListener('click', closeLureForm);
+$('lureForm').addEventListener('click', e => { if (e.target.id === 'lureForm') closeLureForm(); });
+
+$('lfSave').addEventListener('click', () => {
+  const name = $('lName').value.trim();
+  if (!name) { toast('ルアー名称を入力してください'); $('lName').focus(); return; }
+  const data = {name, size: num('lSize'), weight: num('lWeight'), range: lfRange, depth: num('lDepth'), color: $('lColor').value.trim()};
+  let id;
+  if (lf) { Object.assign(lf, data); id = lf.id; }
+  else { id = Date.now(); lures.push({id, ...data}); }
+  saveLures();
+  const wasNew = !lf, fromEntry = lfFromEntry;
+  closeLureForm();
+  if (fromEntry) { ef.lure = id; drawLures(); }
+  if ($('lurePage').classList.contains('on')) drawLurePage();
+  if ($('entry').classList.contains('on')) drawLures();
+  toast(wasNew ? `「${name}」を登録しました` : `「${name}」を修正しました`);
+});
+
+$('lfDel').addEventListener('click', () => {
+  if (!lf) return;
+  if (!confirm(`「${lf.name}」を削除しますか？\n（これまでの記録に残っているルアーの情報は消えません）`)) return;
+  const name = lf.name; lf.deleted = true;
+  if (pref.lure === lf.id) { pref.lure = null; savePref(); }
+  saveLures(); closeLureForm(); drawLurePage();
+  toast(`「${name}」を削除しました`);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if ($('viewer').classList.contains('on')) closeViewer();
+  else if ($('kpad').classList.contains('on')) closePad();
+  else if ($('lureForm').classList.contains('on')) closeLureForm();
+  else if ($('sessForm').classList.contains('on')) $('sessForm').classList.remove('on');
+  else if ($('entry').classList.contains('on')) dismissEntry();
+  else if ($('lurePage').classList.contains('on')) $('lurePage').classList.remove('on');
+  else if ($('recPage').classList.contains('on')) $('recPage').classList.remove('on');
+  else $('sheet').classList.remove('on');
+});
+
+$('sessBtn').addEventListener('click', () => {
+  if (st.start) {
+    const d = dur(Date.now() - st.start);
+    sessions.push({id: st.id ?? st.start, start: st.start, end: Date.now()}); saveSessions();
+    st.start = st.id = st.lastOp = null; save(); renderSession(); toast(`釣行を終了しました（${d}）`);
+  }
+  else { st.start = st.id = st.lastOp = Date.now(); save(); renderSession(); toast('釣行を開始しました'); }
+});
+$('catch').addEventListener('click', () => { if (st.start) newRecord(); else $('sheet').classList.add('on'); });
+$('opts').addEventListener('click', e => {
+  const m = e.target.closest('button'); if (!m) return;
+  st.start = st.id = Date.now() - Number(m.dataset.m) * 6e4; st.lastOp = Date.now(); save(); $('sheet').classList.remove('on'); newRecord();
+});
+
+/* 終了の押し忘れ対策
+   ・釣行中に画面を触るたびに「最後に操作した時刻」を残す
+   ・最後の操作から3時間たったら「仮終了」にする（終了時刻は最後に釣れた時刻を仮に入れる）
+   ・次にアプリを開いたとき「前回の釣りは何時に終わりましたか？」と聞く */
+const AUTO_END = 3 * 36e5;
+function checkAutoEnd() {
+  if (!st.start) return;
+  const last = st.lastOp ?? st.start;
+  if (Date.now() - last < AUTO_END) return;
+  const id = st.id ?? st.start;
+  const catches = recs.filter(r => r.sess === id).map(r => r.t);
+  const lastCatch = catches.length ? Math.max(...catches) : null;
+  sessions.push({id, start: st.start, end: lastCatch ?? last, tentative: true, lastOp: last, lastCatch}); saveSessions();
+  st.start = st.id = st.lastOp = null; save();
+  ['kpad', 'lureForm', 'sheet', 'viewer'].forEach(k => $(k).classList.remove('on'));
+  if ($('entry').classList.contains('on')) dismissEntry();
+  renderSession(); askEnd();
+}
+document.addEventListener('pointerdown', e => {
+  if (!st.start) return;
+  checkAutoEnd();               /* 3時間ぶりに触ったときは、先に仮終了の判定をする */
+  if (!st.start) return;
+  const now = Date.now();
+  if (!st.lastOp || now - st.lastOp > 3e4) { st.lastOp = now; save(); }
+}, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkAutoEnd(); askEnd(); } });
+
+/* 仮終了の釣行の終了時刻をたずねる */
+let askId = null;
+function askEnd() {
+  const s = sessions.find(x => x.tentative); if (!s || $('ask').classList.contains('on')) return;
+  askId = s.id;
+  const d = new Date(s.start);
+  $('askP').textContent = `${d.getMonth() + 1}月${d.getDate()}日 ${hm(d)}に始めた釣行は、3時間操作がなかったので仮に終了しました。`;
+  const box = $('askOpts'); box.textContent = '';
+  const add = (label, t) => { const b = el('button', '', null); b.dataset.t = t; b.append(el('b', '', label), el('small', 'num', `${new Date(t).toDateString() !== d.toDateString() ? `${new Date(t).getMonth() + 1}/${new Date(t).getDate()} ` : ''}${hm(new Date(t))}`)); box.append(b); };
+  if (s.lastCatch) add('最後に釣れた時刻', s.lastCatch);
+  add('最後に操作した時刻', s.lastOp ?? s.end);
+  add('今', Date.now());
+  $('ask').classList.add('on');
+}
+$('askOpts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const s = sessions.find(x => x.id === askId); if (!s) return;
+  s.end = Number(b.dataset.t); delete s.tentative; saveSessions();
+  $('ask').classList.remove('on');
+  toast(`終了時刻を ${hm(new Date(s.end))} にしました`);
+  if ($('recPage').classList.contains('on')) drawRecPage();
+  setTimeout(askEnd, 300);      /* 仮終了がほかにも残っていれば続けて聞く */
+});
+$('askLater').addEventListener('click', () => $('ask').classList.remove('on'));
+$('cancel').addEventListener('click', () => $('sheet').classList.remove('on'));
+$('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') $('sheet').classList.remove('on'); });
+
+function tick() {
+  const n = new Date(), h = hoursNow(), v = tideH(h);
+  $('clock').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  $('date').textContent = `${n.getMonth() + 1}月${n.getDate()}日（${WEEK[n.getDay()]}）`;
+  $('tide').textContent = Math.round(v);
+  $('dir').textContent = tideH(h + 0.1) > v ? '上げ潮' : '下げ潮';
+  const nx = extremes(h, h + 26), nh = nx.find(e => e.hi), nl = nx.find(e => !e.hi);
+  $('next').innerHTML = [nh && `次の満潮 <b class="num">${hm(atHour(nh.h))}（${Math.round(nh.v)}cm）</b>`, nl && `次の干潮 <b class="num">${hm(atHour(nl.h))}（${Math.round(nl.v)}cm）</b>`].filter(Boolean).join('<span aria-hidden="true">・</span>');
+  checkAutoEnd();
+  renderSession();
+}
+
+$('temp').innerHTML = `${SAMPLE.temp}<small>℃</small>`;
+$('wx').textContent = SAMPLE.wx;
+$('wind').innerHTML = `${SAMPLE.wind}<small>m/s</small>`;
+$('windDir').textContent = `${DIRS[Math.round(SAMPLE.windDeg / 22.5) % 16]}の風`;
+$('arr').setAttribute('transform', `rotate(${SAMPLE.windDeg + 180})`);
+
+const ro = new ResizeObserver(drawTide); ro.observe($('fig'));
+/* ホーム画面に追加して使えるようにする（PWA（プログレッシブ・ウェブ・アプリ）） */
+const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const hideUntil = load('fishA2hs', 0);
+if (isIOS && !standalone && Date.now() > hideUntil) $('a2hs').classList.add('on');
+$('a2hsClose').addEventListener('click', () => {
+  $('a2hs').classList.remove('on');
+  try { localStorage.setItem('fishA2hs', JSON.stringify(Date.now() + 3 * 864e5)); } catch (e) {}   /* 3日後にまた出す */
+});
+/* 電波がなくても開けるようにする仕組み（サービスワーカー）。https か、このパソコンの中でだけ動く */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+if (standalone && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+tick(); drawMoon(); drawTide(); askEnd();
+setInterval(tick, 1000);
+setInterval(() => { drawTide(); drawMoon(); }, 60000);
+}
+</script>
+</body>
+</html>
