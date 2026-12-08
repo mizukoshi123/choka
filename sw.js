@@ -2,7 +2,7 @@
    ・アプリのファイルを iPhone の中に控えておき、まず控えから表示する（速く、圏外でも開ける）
    ・電波があれば裏で新しい版を取りに行き、次に開いたときに新しい版になる
    ・アプリを直したら、下の VERSION の数字を上げる（古い控えを捨てるため） */
-const VERSION = 'v6';
+const VERSION = 'v9';
 const CACHE = `choka-${VERSION}`;
 const FILES = [
   './',
@@ -15,7 +15,8 @@ const FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  /* cache: 'reload'：途中に残っている古いファイルを使わず、必ずサーバーから取り直す */
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -35,7 +36,8 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(CACHE).then(async cache => {
     const key = req.mode === 'navigate' ? './index.html' : req;
     const hit = await cache.match(key, {ignoreSearch: req.mode === 'navigate'});
-    const fresh = fetch(req).then(res => {
+    /* アプリのファイルは、毎回サーバーに「新しくなっていないか」を確かめてから取る（cache: 'no-cache'） */
+    const fresh = (own ? fetch(req.mode === 'navigate' ? req.url : req, {cache: 'no-cache'}) : fetch(req)).then(res => {
       if (res && (res.ok || res.type === 'opaque')) cache.put(key, res.clone());
       return res;
     }).catch(() => null);
