@@ -36,8 +36,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="wrap">
 
 <style>.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.spot{font-weight:700;font-size:18px}.date{color:var(--mute);font-size:14px}.note{font-size:13px;color:var(--mute);margin:4px 0 12px}</style>
-<header class="top"><div class="spot">サンプル漁港</div><div class="date" id="date"></div></header>
-<p class="note">テスト版：潮位・天気・気温・風はサンプル値です。時刻と月の満ち欠けは実際の値を計算しています。</p>
+<header class="top"><div class="spot" id="spot">四日市港</div><div class="date" id="date"></div></header>
+<p class="note" id="srcNote">潮位表を読み込んでいます…</p>
 <style>.a2hs{display:none;margin:0 0 12px;padding:14px;border-radius:14px;border:2px solid var(--acc);background:var(--card)}.a2hs.on{display:block}.a2hs b{display:block;font-size:16px}.a2hs p{margin:6px 0 0;font-size:14px;color:var(--mute)}.a2hs ol{margin:6px 0 0;padding-left:1.4em;font-size:15px}.a2hs button{margin-top:8px;border:0;background:none;color:var(--mute);text-decoration:underline;padding:0}</style>
 <section class="a2hs" id="a2hs" aria-labelledby="a2hsT">
   <b id="a2hsT">ホーム画面に追加してください</b>
@@ -46,11 +46,20 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <button id="a2hsClose">今は閉じる</button>
 </section>
 
-<style>.hero{padding:18px 18px 10px}.clock{font-size:clamp(56px,18vw,84px);font-weight:600;line-height:1}.tideNow{display:flex;gap:8px;align-items:baseline;margin-top:8px;flex-wrap:wrap}.tideNow b{font-size:30px;font-weight:600}.dir{font-size:14px;padding:2px 10px;border-radius:99px;background:var(--seaT);color:var(--sea);font-weight:700}.fig{position:relative;height:160px;margin-top:6px}.fig svg{position:absolute;inset:0;width:100%;height:100%}.next{display:flex;gap:6px 16px;font-size:14px;color:var(--mute);padding-bottom:6px;flex-wrap:wrap}.next b{color:var(--ink);font-weight:600;white-space:nowrap}</style>
+<style>.hero{padding:18px 18px 10px}.clock{font-size:clamp(56px,18vw,84px);font-weight:600;line-height:1}.tideNow{display:flex;gap:8px;align-items:baseline;margin-top:8px;flex-wrap:wrap}.tideNow b{font-size:30px;font-weight:600}.dir{font-size:14px;padding:2px 10px;border-radius:99px;background:var(--seaT);color:var(--sea);font-weight:700}.fig{position:relative;height:184px;margin-top:6px;display:flex}.fig .tax{flex:none}.tsc{flex:1;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tsc::-webkit-scrollbar{display:none}.tsc svg{display:block}.tnow{position:absolute;right:4px;top:30px;min-height:36px;border-radius:99px;border:2px solid var(--acc);background:var(--card);color:var(--acc);font-weight:700;font-size:14px;padding:0 12px}.tnow[hidden]{display:none}.tday{position:absolute;left:30px;top:0;padding:2px 8px;border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700;box-shadow:0 0 0 1px var(--line);pointer-events:none}.tday.today{background:var(--sea);color:var(--card);box-shadow:none}.thint{font-size:12px;color:var(--mute);margin:-2px 0 4px}
+.clockRow{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}.mrow b{white-space:nowrap}.side{display:grid;justify-items:end;gap:2px;text-align:right}.wd{font-size:20px;font-weight:700}.mrow{display:flex;align-items:center;gap:8px}.mrow b{font-size:22px;font-weight:700;color:var(--sea)}.side .s{font-size:12px;color:var(--mute)}.next{display:flex;gap:6px 16px;font-size:14px;color:var(--mute);padding-bottom:6px;flex-wrap:wrap}.next b{color:var(--ink);font-weight:600;white-space:nowrap}</style>
 <section class="card hero" aria-label="時刻と潮位">
-  <div class="clock num" id="clock">--:--</div>
+  <div class="clockRow">
+    <div class="clock num" id="clock">--:--</div>
+    <div class="side">
+      <div class="wd" id="wd"></div>
+      <div class="mrow"><svg id="moon" width="40" height="40" viewBox="0 0 64 64" role="img" aria-label="今日の月の形"></svg><b id="tideName">--</b></div>
+      <div class="s" id="moonAge"></div>
+    </div>
+  </div>
   <div class="tideNow"><span>潮位</span><b class="num" id="tide">--</b><span>cm</span><span class="dir" id="dir"></span></div>
   <div class="fig" id="fig"></div>
+  <p class="thint" id="thint" hidden>← 指で左右に動かすと、昨日〜1週間先の潮が見られます</p>
   <div class="next" id="next"></div>
 </section>
 
@@ -60,9 +69,6 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="card g"><h2>風</h2>
     <div class="row"><svg width="34" height="34" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="none" stroke="var(--line)" stroke-width="2"/><path id="arr" d="M0 -12L6 7L0 3L-6 7Z" fill="var(--sea)"/></svg><div class="v num" id="wind">--<small>m/s</small></div></div>
     <div class="s" id="windDir"></div></div>
-  <div class="card g wide"><h2>月の満ち欠け・潮回り</h2>
-    <div class="row" style="gap:16px;margin-top:6px"><svg id="moon" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="今日の月の形"></svg>
-    <div><div class="v" id="tideName" style="font-size:26px">--</div><div class="s" id="moonAge"></div></div></div></div>
 </section>
 
 <style>.sess{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-top:10px}.sess .t{font-size:15px}.sess .t b{font-size:22px;font-weight:600}.btn{border-radius:12px;border:2px solid var(--sea);background:transparent;color:var(--sea);font-weight:700;padding:0 16px;flex:none}.btn.end{background:var(--sea);color:var(--card)}.count{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:8px 2px 0}.pend{border-radius:99px;border:2px solid var(--acc);background:none;color:var(--acc);font-weight:700;font-size:14px;padding:0 14px}</style>
@@ -71,6 +77,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <style>.menu{display:flex;gap:8px;margin-top:14px}.mbtn{flex:1;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:16px;min-height:52px}</style>
 <nav class="menu" aria-label="メニュー"><button class="mbtn" id="openAn">分析</button><button class="mbtn" id="openRecs">記録の一覧</button><button class="mbtn" id="openLures">ルアーの登録</button><button class="mbtn" id="openBk">バックアップ</button></nav>
 <p class="bkwarn" id="bkWarn" hidden></p>
+<style>.credit{margin:18px 2px 0;font-size:12px;color:var(--mute);line-height:1.6}.credit a{color:inherit}</style>
+<p class="credit">出典：<a href="https://www.data.jma.go.jp/kaiyou/db/tide/suisan/" target="_blank" rel="noopener">気象庁ホームページ「潮位表」</a>（予測値をもとに、このアプリで計算・加工して表示）<br>天気・気温・風・水温：<a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>（推定値）</p>
 
 </div>
 
@@ -229,22 +237,199 @@ const pad = n => String(n).padStart(2, '0');
 const hm = d => `${d.getHours()}:${pad(d.getMinutes())}`;
 const WEEK = ['日','月','火','水','木','金','土'];
 const DIRS = ['北','北北東','北東','東北東','東','東南東','南東','南南東','南','南南西','南西','西南西','西','西北西','北西','北北西'];
-const SAMPLE = {temp: 11, wx: '晴れ', wind: 3.2, windDeg: 22.5};
+/* ===== 潮位：気象庁の潮位表（四日市港、地点記号 G3）=====
+   1年分のファイル（1日1行：毎時の潮位24個・日付・満潮4回・干潮4回）を取ってきて、iPhoneの中に控えておく。
+   潮位の高さは「潮位表基準面」（だいたい一番低い潮の高さ）からのcm。潮見表と同じ数字 */
+const load0 = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
+/* 気象庁の潮位表の地点（地点記号・名前・緯度・経度）。2026年の地点一覧から */
+const STATIONS = [['WN','稚内',45.4,141.683],['KE','枝幸',44.933,142.583],['A0','紋別',44.35,143.367],['AS','網走',44.017,144.283],['A6','羅臼',44.017,145.2],['NM','根室',43.35,145.583],['HN','花咲',43.283,145.567],['KP','霧多布',43.083,145.117],['KR','釧路',42.983,144.367],['B1','十勝',42.3,143.317],['A9','浦河',42.167,142.767],['C8','苫小牧東',42.6,141.817],['TM','苫小牧西',42.633,141.617],['SO','白老',42.517,141.317],['A8','室蘭',42.35,140.95],['A3','森',42.117,140.6],['HK','函館',41.783,140.717],['Q0','吉岡',41.45,140.233],['A5','松前',41.417,140.1],['ES','江差',41.867,140.133],['ZP','奥尻',42.083,139.483],['OR','奥尻港',42.167,139.517],['SE','瀬棚',42.45,139.85],['B6','寿都',42.8,140.233],['B5','岩内',42.983,140.5],['Z8','忍路',43.217,140.867],['B3','小樽',43.2,141],['IK','石狩新港',43.217,141.3],['B2','留萌',43.95,141.633],['F3','沓形',45.183,141.133],['Q1','竜飛',41.25,140.383],['AO','青森',40.833,140.767],['ZA','浅虫',40.9,140.867],['Q2','大湊',41.25,141.15],['B4','大間',41.533,140.9],['SH','下北',41.367,141.233],['XS','むつ小川原',40.933,141.383],['HG','八戸港',40.533,141.55],['XT','久慈',40.2,141.8],['MY','宮古',39.65,141.983],['Q6','釜石',39.267,141.883],['OF','大船渡',39.017,141.75],['AY','鮎川',38.3,141.5],['E6','石巻',38.4,141.267],['SG','塩釜',38.317,141.033],['SD','仙台新港',38.267,141],['ZM','相馬',37.833,140.967],['ON','小名浜',36.933,140.9],['D1','日立',36.5,140.633],['D3','大洗',36.3,140.567],['D2','鹿島',35.933,140.7],['CS','銚子漁港',35.75,140.867],['ZF','勝浦',35.133,140.25],['MR','布良',34.917,139.833],['TT','館山',34.983,139.85],['KZ','木更津',35.367,139.917],['QL','千葉',35.567,140.05],['CB','千葉港',35.6,140.1],['TK','東京',35.65,139.767],['KW','川崎',35.517,139.75],['YK','京浜港',35.467,139.633],['QS','横浜',35.45,139.65],['HM','本牧',35.433,139.667],['QN','横須賀',35.283,139.65],['Z1','油壺',35.167,139.617],['OK','岡田',34.783,139.383],['QO','神津島',34.217,139.133],['MJ','三宅島（坪田）',34.05,139.55],['QP','三宅島（阿古）',34.067,139.483],['D4','八丈島（八重根）',33.1,139.767],['QQ','八丈島（神湊）',33.133,139.8],['CC','父島',27.1,142.2],['MC','南鳥島',24.283,153.983],['D8','湘南港',35.3,139.483],['OD','小田原',35.233,139.15],['Z3','伊東',34.9,139.133],['D6','下田',34.683,138.967],['QK','南伊豆',34.633,138.883],['G9','石廊崎',34.617,138.85],['Z4','田子',34.8,138.767],['UC','内浦',35.017,138.883],['SM','清水港',35.017,138.517],['Z5','焼津',34.867,138.333],['OM','御前崎',34.617,138.217],['MI','舞阪',34.683,137.617],['I4','赤羽根',34.6,137.183],['G4','三河',34.733,137.317],['G5','形原',34.783,137.183],['G8','衣浦',34.883,136.95],['ZD','鬼崎',34.9,136.817],['NG','名古屋',35.083,136.883],['G3','四日市港',34.967,136.633],['TB','鳥羽',34.483,136.817],['OW','尾鷲',34.083,136.2],['KN','熊野',33.933,136.167],['UR','浦神',33.567,135.9],['KS','串本',33.483,135.767],['SR','白浜',33.683,135.383],['GB','御坊',33.85,135.167],['H1','下津',34.117,135.133],['Z9','海南',34.15,135.2],['WY','和歌山',34.217,135.15],['TN','淡輪',34.333,135.183],['KK','関空島',34.433,135.2],['J2','岸和田',34.467,135.367],['IO','泉大津',34.517,135.4],['SI','堺',34.6,135.467],['OS','大阪',34.65,135.433],['AM','尼崎',34.7,135.4],['J5','西宮',34.717,135.333],['KB','神戸',34.683,135.183],['AK','明石',34.65,134.983],['ST','洲本',34.35,134.9],['EI','江井',34.467,134.833],['K1','姫路（飾磨）',34.783,134.667],['SB','三蟠',34.6,133.983],['UN','宇野',34.483,133.95],['MM','水島',34.533,133.733],['LG','乙島',34.5,133.683],['IZ','糸崎',34.4,133.083],['TH','竹原',34.333,132.917],['Q9','呉',34.233,132.55],['Q8','広島',34.35,132.467],['QA','徳山',34.033,131.8],['J9','三田尻',34.033,131.583],['WH','宇部',33.933,131.25],['CF','長府',34.017,131],['A1','弟子待',33.933,130.933],['TI','田ノ首',33.917,130.917],['OH','大山の鼻',33.917,130.9],['HR','南風泊',33.95,130.883],['MT','松山',33.867,132.717],['M3','波止浜',34.1,132.933],['M0','今治市小島',34.133,132.983],['M1','来島航路',34.117,132.983],['L0','今治',34.067,133],['NI','新居浜',33.967,133.267],['L8','伊予三島',33.983,133.55],['TX','多度津',34.283,133.75],['AX','青木',34.367,133.683],['J8','与島',34.383,133.817],['TA','高松',34.35,134.05],['KM','小松島',34.017,134.583],['J6','橘',33.867,134.633],['AW','阿波由岐',33.767,134.6],['HW','日和佐',33.717,134.55],['L7','甲浦',33.55,134.3],['MU','室戸岬',33.267,134.167],['KC','高知',33.5,133.567],['V7','須崎',33.383,133.3],['ZH','久礼',33.333,133.25],['L6','高知下田',32.933,133],['TS','土佐清水',32.783,132.967],['SU','片島',32.917,132.7],['UW','宇和島',33.233,132.55],['N1','日明',33.917,130.883],['N0','砂津',33.9,130.883],['MO','門司',33.95,130.95],['AH','青浜',33.95,131.017],['O3','苅田',33.8,131],['BP','別府',33.3,131.5],['QC','大分',33.267,131.683],['X5','佐伯',32.95,131.967],['Z6','細島',32.433,131.667],['MG','宮崎',31.9,131.45],['AB','油津',31.583,131.417],['X6','志布志',31.483,131.117],['QG','大泊',31.017,130.683],['KG','鹿児島',31.6,130.567],['MK','枕崎',31.267,130.3],['ZJ','阿久根',32.017,130.183],['QH','西之表',30.733,131],['TJ','種子島',30.467,130.967],['QI','中之島',29.85,129.85],['QJ','名瀬',28.4,129.5],['O9','奄美',28.317,129.533],['NK','中城湾港',26.333,127.833],['ZO','沖縄',26.183,127.817],['NH','那覇',26.217,127.667],['DJ','南大東',25.867,131.233],['R1','平良',24.817,125.283],['IS','石垣',24.333,124.167],['IJ','西表',24.35,123.75],['YJ','与那国',24.45,122.95],['O7','水俣',32.2,130.367],['O5','八代',32.517,130.567],['HS','本渡瀬戸',32.433,130.217],['RH','苓北',32.467,130.033],['MS','三角',32.617,130.45],['KU','熊本',32.75,130.567],['O6','大牟田',33.017,130.417],['OU','大浦',32.983,130.217],['KT','口之津',32.6,130.2],['NS','長崎',32.733,129.867],['KO','皇后',32.717,129.833],['FE','福江',32.7,128.85],['QD','佐世保',33.15,129.717],['X2','平戸瀬戸',33.367,129.583],['ZL','仮屋',33.467,129.85],['KA','唐津',33.467,129.967],['QF','博多',33.617,130.4],['X3','郷ノ浦',33.75,129.683],['QE','厳原',34.2,129.3],['O1','対馬',34.267,129.317],['N5','対馬比田勝',34.65,129.483],['K5','萩',34.433,131.417],['ZK','須佐',34.633,131.6],['HA','浜田',34.9,132.067],['SK','境',35.55,133.25],['SA','西郷',36.2,133.333],['ZE','田後',35.6,134.317],['T6','津居山',35.65,134.833],['T2','宮津',35.533,135.2],['MZ','舞鶴',35.483,135.383],['XM','敦賀',35.667,136.067],['ZG','三国',36.25,136.15],['T1','金沢',36.617,136.6],['Z7','輪島',37.4,136.9],['SZ','能登',37.5,137.15],['XO','七尾',37.05,136.967],['XQ','伏木富山',36.8,137.067],['SN','新湊',36.783,137.117],['TY','富山',36.767,137.217],['I7','生地',36.883,137.417],['T3','直江津',37.183,138.25],['ZC','柏崎',37.35,138.517],['S6','新潟西港',37.933,139.067],['I5','新潟東港',37.983,139.217],['ZN','小木',37.817,138.283],['RZ','両津',38.083,138.433],['S0','佐渡',38.317,138.517],['QR','粟島',38.467,139.25],['ZB','鼠ヶ関',38.567,139.55],['S9','酒田',38.917,139.817],['ZQ','飛島',39.183,139.55],['S1','秋田',39.75,140.067],['S2','船川港',39.917,139.85],['ZI','男鹿',39.95,139.7],['FK','深浦',40.65,139.933]];
+const DEF_STN = 'G3';   /* 位置が分からないときは四日市港 */
+const stnName = c => (STATIONS.find(s => s[0] === c) || [c, c])[1];
+/* 2点の距離（km）。近い所なので平らな地図とみなして計算 */
+const distKm = (a, b) => { const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos((a.lat + b.lat) / 2 * r), y = (b.lat - a.lat) * r; return 6371 * Math.hypot(x, y); };
+const stnBad = new Set();   /* 潮位表が取れなかった地点（次に近い地点を使う） */
+const nearest = p => STATIONS.filter(s => !stnBad.has(s[0])).map(s => ({c: s[0], d: distKm(p, {lat: s[2], lon: s[3]})})).sort((a, b) => a.d - b.d)[0];
+/* ホームで使う地点：GPSでいちばん近い地点。前回の結果を覚えておく */
+let home = load0('fishStn', {c: DEF_STN, d: null, lat: null, lon: null, at: 0});
+const tideDays = new Map();   /* '地点|YYYY-M-D' → {h: 毎時の潮位24個, ev: 満潮・干潮の一覧} */
+const dkey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+function parseTide(stn, txt) {
+  txt.split('\n').forEach(line => {
+    if (line.length < 136) return;
+    const n = (a, b) => parseInt(line.slice(a, b), 10);
+    const y = 2000 + n(72, 74), m = n(74, 76), d = n(76, 78);
+    if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return;
+    const h = []; for (let i = 0; i < 24; i++) h.push(n(i * 3, i * 3 + 3));
+    const ev = [];
+    for (let i = 0; i < 8; i++) {   /* 前の4つが満潮、後の4つが干潮。時刻 HHMM と潮位。なければ 9999・999 */
+      const o = 80 + i * 7, hh = n(o, o + 2), mm = n(o + 2, o + 4), v = n(o + 4, o + 7);
+      if (hh === 99 || isNaN(hh) || isNaN(mm) || isNaN(v)) continue;
+      ev.push({t: new Date(y, m - 1, d, hh, mm).getTime(), v, hi: i < 4});
+    }
+    if (h.every(v => !isNaN(v))) tideDays.set(`${stn}|${y}-${m}-${d}`, {h, ev});
+  });
+}
+let tideStore = load0('fishTide', {});   /* {'地点-年': ファイルの中身} */
+Object.keys(tideStore).forEach(k => { if (/^\d{4}$/.test(k)) { tideStore[`G3-${k}`] = tideStore[k]; delete tideStore[k]; } });   /* 前の版は四日市港だけ */
+Object.entries(tideStore).forEach(([k, txt]) => parseTide(k.split('-')[0], txt));
+/* 記録・釣行がどの地点の潮位表を使うか：記録の位置にいちばん近い地点。位置がなければ記録したときのホームの地点 */
+const recStn = r => r.stn || (r.pos ? nearest(r.pos).c : DEF_STN);
+const sessStn = s => { if (s.stn) return s.stn; const r = recs.find(x => x.sess === s.id && (x.stn || x.pos)); return r ? recStn(r) : DEF_STN; };
+/* 必要な地点・年の潮位表を取ってくる（ホームの地点の今年・11月からは来年・1月は去年、記録のある地点と年） */
+const tideTried = new Set();
+async function ensureTide() {
+  const now = new Date(), y0 = now.getFullYear(), need = new Set([`${home.c}-${y0}`]);
+  if (now.getMonth() >= 10) need.add(`${home.c}-${y0 + 1}`);
+  if (now.getMonth() === 0) need.add(`${home.c}-${y0 - 1}`);
+  recs.forEach(r => { const y = new Date(r.t).getFullYear(); if (y >= 2020) need.add(`${recStn(r)}-${y}`); });
+  sessions.forEach(s => { const y = new Date(s.start).getFullYear(); if (y >= 2020) need.add(`${sessStn(s)}-${y}`); });
+  let got = false;
+  for (const k of need) {
+    if (tideStore[k] || tideTried.has(k)) continue;
+    const [stn, y] = k.split('-');
+    try {
+      const r = await fetch(`https://www.data.jma.go.jp/kaiyou/data/db/tide/suisan/txt/${y}/${stn}.txt`);
+      const txt = r.ok ? await r.text() : '';
+      if (txt.length < 10000) {   /* その地点のその年の潮位表がない */
+        tideTried.add(k);
+        if (stn === home.c && Number(y) === y0 && home.lat != null) { stnBad.add(stn); setHome({lat: home.lat, lon: home.lon}); return ensureTide(); }
+        continue;
+      }
+      tideStore[k] = txt; parseTide(stn, txt); got = true;
+      try { localStorage.setItem('fishTide', JSON.stringify(tideStore)); } catch (e) {}
+    } catch (e) { break; }   /* 圏外など。次に開いたときにまた取りに行く */
+  }
+  if (got) { drawTide(); tick(); if ($('anPage').classList.contains('on')) drawAn(); if ($('recPage').classList.contains('on')) drawRecPage(); }
+  drawSrc();
+}
+/* GPSの位置から、ホームで使う地点を決める */
+function setHome(p) {
+  const n = nearest(p), changed = n.c !== home.c;
+  home = {c: n.c, d: n.d, lat: +p.lat.toFixed(4), lon: +p.lon.toFixed(4), at: Date.now()};
+  try { localStorage.setItem('fishStn', JSON.stringify(home)); } catch (e) {}
+  $('spot').textContent = stnName(home.c);
+  if (changed) { tideScroll = null; drawTide(); tick(); }
+  drawSrc();
+  return changed;
+}
+function locateHome() {
+  return new Promise(res => {
+    if (!('geolocation' in navigator) || !window.isSecureContext) return res(false);
+    navigator.geolocation.getCurrentPosition(p => res(setHome({lat: p.coords.latitude, lon: p.coords.longitude})), () => res(false), {enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 6e4});
+  });
+}
+/* 時刻 t（ミリ秒）の潮位。毎時の値をなめらかな曲線でつなぐ。潮位表がないときは null */
+const hourVal = (stn, base, k) => { const d = new Date(base + k * 36e5), day = tideDays.get(`${stn}|${dkey(d)}`); return day ? day.h[d.getHours()] : null; };
+function tideAt(t, stn = home.c) {
+  const d = new Date(t), b = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours()).getTime(), f = (t - b) / 36e5;
+  const p = [-1, 0, 1, 2].map(k => hourVal(stn, b, k));
+  if (p[1] == null || p[2] == null) return null;
+  if (p[0] == null) p[0] = 2 * p[1] - p[2];
+  if (p[3] == null) p[3] = 2 * p[2] - p[1];
+  return 0.5 * (2 * p[1] + (-p[0] + p[2]) * f + (2 * p[0] - 5 * p[1] + 4 * p[2] - p[3]) * f * f + (-p[0] + 3 * p[1] - 3 * p[2] + p[3]) * f * f * f);
+}
+/* from〜to の間の満潮・干潮 */
+function tideEvents(from, to, stn = home.c) {
+  const out = [], d0 = new Date(from);
+  for (let d = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate()); d.getTime() <= to; d.setDate(d.getDate() + 1)) {
+    const day = tideDays.get(`${stn}|${dkey(d)}`); if (day) day.ev.forEach(e => { if (e.t >= from && e.t <= to) out.push(e); });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+/* 時刻 t の直前の満潮・干潮（14時間以内）。上げ潮か下げ潮かもこれで分かる */
+const lastEvent = (t, stn = home.c) => { const e = tideEvents(t - 14 * 36e5, t, stn); return e.length ? e[e.length - 1] : null; };
 
-/* サンプルの潮位：その日の0時からの時間 h での高さ（cm） */
-const tideH = h => 110 + 65 * Math.cos(2 * Math.PI * (h - 5.2) / 12.42) + 18 * Math.cos(2 * Math.PI * (h - 17) / 24);
+/* ホームの潮のグラフ。潮位表が読めていないときだけサンプルの曲線を出す */
+const sampleH = h => 110 + 65 * Math.cos(2 * Math.PI * (h - 5.2) / 12.42) + 18 * Math.cos(2 * Math.PI * (h - 17) / 24);
 const midnight = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
 const hoursNow = () => (new Date() - midnight()) / 36e5;
 const atHour = h => new Date(midnight().getTime() + h * 36e5);
+const realTide = () => tideDays.has(`${home.c}|${dkey(new Date())}`);
+const tideH = h => { if (realTide()) { const v = tideAt(midnight().getTime() + h * 36e5); if (v != null) return v; } return sampleH(h); };
 
 function extremes(from, to) {
+  if (realTide()) { const m = midnight().getTime(); return tideEvents(m + from * 36e5, m + to * 36e5).map(e => ({h: (e.t - m) / 36e5, v: e.v, hi: e.hi})); }
   const out = []; const step = 1 / 60;
   for (let h = from + step; h < to; h += step) {
-    const a = tideH(h - step), b = tideH(h), c = tideH(h + step);
+    const a = sampleH(h - step), b = sampleH(h), c = sampleH(h + step);
     if (b > a && b >= c) out.push({h, v: b, hi: true});
     if (b < a && b <= c) out.push({h, v: b, hi: false});
   }
   return out;
+}
+
+/* ===== 天気・気温・風・水温：Open-Meteo（オープン・メテオ）===== */
+const HOME_POS = {lat: 34.965, lon: 136.63};   /* 四日市港のあたり。位置が取れなかった記録にも使う */
+const WX = c => c == null ? '' : c <= 1 ? '晴れ' : c === 2 ? '晴れ時々くもり' : c === 3 ? 'くもり' : c <= 48 ? '霧' : c <= 57 ? '霧雨' : c <= 67 ? '雨' : c <= 77 ? '雪' : c <= 82 ? 'にわか雨' : c <= 86 ? 'にわか雪' : '雷雨';
+const wxGroup = c => c <= 2 ? '晴れ' : c <= 48 ? 'くもり' : (c >= 71 && c <= 77) || c === 85 || c === 86 ? '雪' : '雨';
+const dirName = deg => DIRS[Math.round(deg / 22.5) % 16];
+async function getJSON(u) { const r = await fetch(u); if (!r.ok) { const e = new Error('http'); e.status = r.status; throw e; } return r.json(); }
+let wxNow = load0('fishWxNow', null);
+async function loadWxNow() {
+  try {
+    const p = home.lat != null ? home : HOME_POS, q = `latitude=${p.lat}&longitude=${p.lon}&timezone=Asia%2FTokyo`;
+    const [a, m] = await Promise.all([
+      getJSON(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&wind_speed_unit=ms`),
+      getJSON(`https://marine-api.open-meteo.com/v1/marine?${q}&current=sea_surface_temperature`).catch(() => null)]);
+    const c = a.current;
+    wxNow = {at: Date.now(), temp: c.temperature_2m, code: c.weather_code, wind: c.wind_speed_10m, deg: c.wind_direction_10m, sst: m && m.current ? m.current.sea_surface_temperature : null};
+    try { localStorage.setItem('fishWxNow', JSON.stringify(wxNow)); } catch (e) {}
+  } catch (e) {}
+  drawWx(); drawSrc();
+}
+function drawWx() {
+  const w = wxNow;
+  if (!w || w.temp == null) { $('temp').innerHTML = '--<small>℃</small>'; $('wx').textContent = '電波のある所で取得します'; $('wind').innerHTML = '--<small>m/s</small>'; $('windDir').textContent = ''; return; }
+  const old = Date.now() - w.at > 3 * 36e5;
+  $('temp').innerHTML = `${Math.round(w.temp)}<small>℃</small>`;
+  $('wx').textContent = `${WX(w.code)}${w.sst != null ? `・水温${w.sst.toFixed(1)}℃` : ''}`;
+  $('wind').innerHTML = `${w.wind.toFixed(1)}<small>m/s</small>`;
+  $('windDir').textContent = `${dirName(w.deg)}の風・${old ? `${new Date(w.at).getMonth() + 1}/${new Date(w.at).getDate()} ` : ''}${hm(new Date(w.at))}時点`;
+  $('arr').setAttribute('transform', `rotate(${w.deg + 180})`);
+}
+function drawSrc() {
+  const where = home.lat == null ? '（位置が分からないため四日市港を表示）' : `（今いる所からいちばん近い地点・約${home.d < 1 ? 1 : Math.round(home.d)}km）`;
+  const t = realTide() ? `潮位：気象庁の潮位表「${stnName(home.c)}」の予測値${where}。` : '潮位表をまだ読み込めていません。今はサンプルの潮の曲線です（電波のある所で開くと自動で読み込みます）。';
+  $('srcNote').textContent = t + (wxNow ? '天気はOpen-Meteoの推定値です。' : '');
+  $('spot').textContent = stnName(home.c);
+}
+
+/* 記録に、その日時・場所の天気を付ける（圏外で取れなかった記録も、あとで電波があるときに付ける） */
+const ymd = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+let wxBusy = false;
+async function fillWx() {
+  if (wxBusy || navigator.onLine === false) return;
+  wxBusy = true;
+  try {
+    const groups = new Map();
+    recs.filter(r => !r.wx && (r.wxTry || 0) < 3 && r.t <= Date.now()).forEach(r => {
+      const p = r.pos || HOME_POS, k = `${p.lat.toFixed(1)}|${p.lon.toFixed(1)}|${ymd(r.t)}`;
+      if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r);
+    });
+    let n = 0, changed = false;
+    for (const [k, rs] of groups) {
+      if (n++ >= 30) break;   /* 1回に取りに行くのは30日分まで。残りは次の機会に */
+      const [lat, lon, day] = k.split('|');
+      const q = `latitude=${lat}&longitude=${lon}&start_date=${day}&end_date=${day}&timezone=Asia%2FTokyo`;
+      try {
+        const [a, m] = await Promise.all([
+          getJSON(`https://historical-forecast-api.open-meteo.com/v1/forecast?${q}&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&wind_speed_unit=ms`),
+          getJSON(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=sea_surface_temperature`).catch(() => null)]);
+        const H = a.hourly, S = m && m.hourly ? m.hourly.sea_surface_temperature : [];
+        rs.forEach(r => {
+          const d = new Date(r.t), i = Math.min(23, d.getHours() + (d.getMinutes() >= 30 ? 1 : 0));
+          if (H.temperature_2m[i] == null) { r.wxTry = (r.wxTry || 0) + 1; return; }
+          r.wx = {temp: H.temperature_2m[i], code: H.weather_code[i], wind: H.wind_speed_10m[i], deg: H.wind_direction_10m[i], sst: S[i] ?? null};
+          delete r.wxTry;
+        });
+        changed = true;
+      } catch (e) {
+        if (e.status) { rs.forEach(r => { r.wxTry = (r.wxTry || 0) + 1; }); changed = true; }   /* 古すぎる日付など */
+        else break;   /* 圏外。次の機会に */
+      }
+    }
+    if (changed) { saveRecs(); if ($('recPage').classList.contains('on')) drawRecPage(); if ($('anPage').classList.contains('on')) drawAn(); }
+  } finally { wxBusy = false; }
 }
 
 /* 月齢：基準の新月（2000年1月6日）からの経過日数 */
@@ -258,26 +443,63 @@ function drawMoon() {
   const wax = p < 0.5, s1 = wax ? 1 : 0, s2 = wax ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
   $('moon').innerHTML = `<circle cx="32" cy="32" r="28" fill="#24414a"/><path d="M32 4A28 28 0 0 ${s1} 32 60A${rx} 28 0 0 ${s2} 32 4Z" fill="#f6ebbd"/><circle cx="32" cy="32" r="28" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
   $('tideName').textContent = TN[Math.floor(a) % 30];
-  $('moonAge').textContent = `月齢 ${a.toFixed(1)}・${phaseName(a)}（潮回りは月齢からの目安）`;
+  $('moonAge').textContent = `月齢${a.toFixed(1)}・${phaseName(a)}`;
+  $('moon').setAttribute('aria-label', `今日の月の形：${phaseName(a)}`);
 }
 
+/* 潮のグラフ：昨日から1週間先までを横に並べ、指で左右にスクロールして見る。1画面＝1日分 */
+let tideScroll = null;   /* スクロール位置（描き直しても同じ所を見られるように覚えておく） */
 function drawTide() {
   const s = $('fig'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
-  const L = 30, R = 8, T = 22, B = 22, iw = W - L - R, ih = H - T - B;
-  const pts = []; for (let h = 0; h <= 24; h += 0.25) pts.push([h, tideH(h)]);
+  const L = 30, R = 8, T = 34, B = 22, ih = H - T - B, dayW = W - L - R, real = realTide();
+  const m0 = midnight();
+  const dayAt = k => { const d = new Date(m0); d.setDate(d.getDate() + k); return d; };
+  /* 潮位表のある日だけ（サンプルのときは今日だけ） */
+  let k0 = 0, k1 = 1;
+  if (real) { while (k0 > -1 && tideDays.has(`${home.c}|${dkey(dayAt(k0 - 1))}`)) k0--; while (k1 < 8 && tideDays.has(`${home.c}|${dkey(dayAt(k1))}`)) k1++; }
+  const t0 = dayAt(k0).getTime(), t1 = dayAt(k1).getTime(), days = k1 - k0, SW = days * dayW + 12;
+  const val = t => real ? tideAt(t) : sampleH((t - m0.getTime()) / 36e5);
+  const pts = []; for (let t = t0; t <= t1; t += 9e5) { const v = val(t); if (v != null) pts.push([t, v]); }
   const vs = pts.map(p => p[1]), lo = Math.min(...vs) - 10, hi = Math.max(...vs) + 10;
-  const X = h => L + h / 24 * iw, Y = v => T + (1 - (v - lo) / (hi - lo)) * ih;
+  const X = t => 6 + (t - t0) / 864e5 * dayW, Y = v => T + (1 - (v - lo) / (hi - lo)) * ih;
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join('');
-  const now = hoursNow(), nv = tideH(now), small = W < 360;
-  const ticks = [0, 6, 12, 18, 24].map(h => `<line x1="${X(h)}" x2="${X(h)}" y1="${T}" y2="${T + ih}" stroke="var(--line)"/><text x="${X(h)}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mute)">${h}時</text>`).join('');
-  const ex = extremes(0, 24).map(e => { const x = X(e.h), y = Y(e.v);
-    return `<circle cx="${x}" cy="${y}" r="3" fill="var(--sea)"/>` + (small ? '' : `<text x="${Math.min(Math.max(x, L + 24), W - 28)}" y="${e.hi ? y - 8 : y + 16}" text-anchor="middle" font-size="12" fill="var(--mute)">${e.hi ? '満' : '干'} ${hm(atHour(e.h))}</text>`); }).join('');
-  s.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="今日の潮位の変化（サンプル）">
-    <text x="0" y="${Y(hi - 10) + 4}" font-size="11" fill="var(--mute)">${Math.round(hi - 10)}</text>
-    <text x="0" y="${Y(lo + 10) + 4}" font-size="11" fill="var(--mute)">${Math.round(lo + 10)}</text>
-    ${ticks}<path d="${line}L${X(24)} ${T + ih}L${X(0)} ${T + ih}Z" fill="var(--seaT)"/><path d="${line}" fill="none" stroke="var(--sea)" stroke-width="2.5"/>${ex}
-    <line x1="${X(now)}" x2="${X(now)}" y1="${T - 6}" y2="${T + ih}" stroke="var(--acc)" stroke-width="2"/>
-    <circle cx="${X(now)}" cy="${Y(nv)}" r="6" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/></svg>`;
+  const now = Date.now(), nv = val(now);
+  let g = '';
+  for (let k = 0; k < days; k++) {   /* 日ごとの区切り・日付・時刻の目盛り */
+    const d = dayAt(k0 + k), x0 = X(d.getTime()), name = k0 + k === 0 ? '今日' : k0 + k === -1 ? '昨日' : k0 + k === 1 ? '明日' : '';
+    g += `<text x="${x0 + 6}" y="17" font-size="13" font-weight="700" fill="var(--mute)">${d.getMonth() + 1}/${d.getDate()}（${WEEK[d.getDay()]}）${name}</text>`;
+    g += `<line x1="${x0}" x2="${x0}" y1="${T - 8}" y2="${T + ih}" stroke="var(--mute)" stroke-opacity=".5"/>`;
+    [6, 12, 18].forEach(h => { const x = x0 + h / 24 * dayW; g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${T + ih}" stroke="var(--line)"/><text x="${x}" y="${H - 6}" text-anchor="middle" font-size="12" fill="var(--mute)">${h}時</text>`; });
+    g += `<text x="${x0 + 3}" y="${H - 6}" font-size="12" fill="var(--mute)">0時</text>`;
+  }
+  const evs = real ? tideEvents(t0, t1).map(e => ({t: e.t, v: e.v, hi: e.hi})) : extremes(0, 24).map(e => ({t: atHour(e.h).getTime(), v: e.v, hi: e.hi}));
+  const ex = evs.map(e => { const x = X(e.t), y = Y(e.v);
+    return `<circle cx="${x}" cy="${y}" r="3" fill="var(--sea)"/><text x="${Math.min(Math.max(x, 24), SW - 24)}" y="${e.hi ? y - 8 : y + 16}" text-anchor="middle" font-size="12" fill="var(--mute)">${e.hi ? '満' : '干'} ${hm(new Date(e.t))}</text>`; }).join('');
+  const nowMark = nv == null ? '' : `<line x1="${X(now)}" x2="${X(now)}" y1="${T - 6}" y2="${T + ih}" stroke="var(--acc)" stroke-width="2"/><circle cx="${X(now)}" cy="${Y(nv)}" r="6" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>`;
+  const home0 = Math.max(0, X(now) - dayW * 0.35);   /* 「今」が左から3分の1あたりに来る位置 */
+  const keep = tideScroll != null ? home0 + tideScroll : null;   /* 指で動かしたあとは、「今」からのずれを保つ */
+  s.innerHTML = `<svg class="tax" viewBox="0 0 ${L} ${H}" width="${L}" height="${H}" aria-hidden="true">
+      <text x="0" y="${Y(hi - 10) + 4}" font-size="11" fill="var(--mute)">${Math.round(hi - 10)}</text>
+      <text x="0" y="${Y(lo + 10) + 4}" font-size="11" fill="var(--mute)">${Math.round(lo + 10)}</text></svg>
+    <div class="tsc"><svg viewBox="0 0 ${SW} ${H}" width="${SW}" height="${H}" role="img" aria-label="潮位の変化${real ? `（${days}日分。左右にスクロールできます）` : '（サンプル）'}">
+      ${g}<path d="${line}L${X(pts[pts.length - 1][0])} ${T + ih}L${X(pts[0][0])} ${T + ih}Z" fill="var(--seaT)" fill-opacity=".8"/><path d="${line}" fill="none" stroke="var(--sea)" stroke-width="2.5"/>${ex}${nowMark}</svg></div>
+    <div class="tday"></div><button class="tnow" hidden>今に戻る</button>`;
+  $('thint').hidden = days < 2;
+  const sc = s.querySelector('.tsc'), btn = s.querySelector('.tnow');
+  sc.scrollLeft = keep ?? home0;
+  let byUser = false;
+  ['pointerdown', 'touchstart', 'wheel'].forEach(ev => sc.addEventListener(ev, () => { byUser = true; }, {passive: true}));
+  const tday = s.querySelector('.tday');
+  const upd = () => {
+    if (byUser) tideScroll = sc.scrollLeft - home0;
+    btn.hidden = Math.abs(sc.scrollLeft - home0) < dayW * 0.4;
+    /* 画面の真ん中に見えている日を、左上に出しておく */
+    const k = Math.min(days - 1, Math.max(0, Math.floor((sc.scrollLeft + sc.clientWidth / 2 - 6) / dayW))), d = dayAt(k0 + k), kk = k0 + k;
+    const txt = `${d.getMonth() + 1}/${d.getDate()}（${WEEK[d.getDay()]}）${kk === 0 ? '今日' : kk === -1 ? '昨日' : kk === 1 ? '明日' : ''}`;
+    if (tday.textContent !== txt) { tday.textContent = txt; tday.classList.toggle('today', kk === 0); }
+  };
+  sc.addEventListener('scroll', upd, {passive: true}); upd();
+  btn.addEventListener('click', () => { byUser = false; tideScroll = null; sc.scrollTo({left: home0, behavior: 'smooth'}); });
 }
 
 /* 釣行と釣果（テスト用：この端末のブラウザ内だけに保存） */
@@ -325,7 +547,7 @@ let countHtml = '';
 
 /* 「釣れた！」：まず日時を保存し、位置はあとから書き足す */
 function newRecord() {
-  const r = {id: Date.now(), t: Date.now(), pos: null, posNote: '取得中', fish: null, size: null, count: 1, memo: '', sess: st.start ? (st.id ?? st.start) : null};
+  const r = {id: Date.now(), t: Date.now(), pos: null, posNote: '取得中', fish: null, size: null, count: 1, memo: '', sess: st.start ? (st.id ?? st.start) : null, stn: home.c};
   recs.push(r); saveRecs(); renderSession(); getPos(r); openEntry(r);
 }
 
@@ -334,7 +556,7 @@ function getPos(r) {
   if (!('geolocation' in navigator) || !window.isSecureContext) return fail('取得できません（この開き方では使えません）');
   navigator.geolocation.getCurrentPosition(p => {
     r.pos = {lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy)};
-    r.posNote = ''; saveRecs(); drawPos();
+    r.posNote = ''; r.stn = nearest(r.pos).c; saveRecs(); drawPos(); ensureTide();
   }, e => fail(e.code === 1 ? '位置情報が許可されていません' : '取得できませんでした'), {enableHighAccuracy: true, timeout: 20000, maximumAge: 60000});
 }
 
@@ -492,7 +714,7 @@ function saveEntry() {
   commitPhotos(cur); saveRecs();
   /* 「前回の魚・サイズ・ルアー」は、いちばん新しい記録のときだけ更新する */
   if (cur === recs[recs.length - 1]) { pref = {fish: f, size: ef.size ?? pref.size, lure: ef.lure}; savePref(); }
-  closeEntry();
+  closeEntry(); setTimeout(fillWx, 1500);
   toast(`${wasEdit ? '修正' : '保存'}しました：${f}${ef.size != null ? ` ${ef.size}cm` : ''}${ef.count > 1 ? ` ×${ef.count}匹` : ''}`);
 }
 
@@ -647,6 +869,9 @@ function drawRecPage() {
       const l = lureById(r.lure);
       const sub = [r.size != null && `${r.count > 1 ? '最大' : ''}${r.size}cm`, l && l.name, r.photos && r.photos.length && `写真${r.photos.length}枚`, r.memo].filter(Boolean).join('・');
       if (sub) main.append(el('small', '', sub));
+      const rst = recStn(r), tv = tideAt(r.t, rst), le = tv != null && lastEvent(r.t, rst);
+      const env = [r.wx && `${WX(r.wx.code)} ${Math.round(r.wx.temp)}℃`, r.wx && r.wx.sst != null && `水温${r.wx.sst.toFixed(1)}℃`, r.wx && `${dirName(r.wx.deg)}${r.wx.wind.toFixed(1)}m`, tv != null && `潮位${Math.round(tv)}cm${le ? (le.hi ? '・下げ' : '・上げ') : ''}`].filter(Boolean).join('　');
+      if (env) main.append(el('small', '', env));
       b.append(el('span', 'rt num', hm(new Date(r.t))), main);
       sec.append(b);
     });
@@ -769,15 +994,15 @@ document.addEventListener('keydown', e => {
 $('sessBtn').addEventListener('click', () => {
   if (st.start) {
     const d = dur(Date.now() - st.start);
-    sessions.push({id: st.id ?? st.start, start: st.start, end: Date.now()}); saveSessions();
+    sessions.push({id: st.id ?? st.start, start: st.start, end: Date.now(), stn: st.stn || home.c}); saveSessions();
     st.start = st.id = st.lastOp = null; save(); renderSession(); toast(`釣行を終了しました（${d}）`);
   }
-  else { st.start = st.id = st.lastOp = Date.now(); save(); renderSession(); toast('釣行を開始しました'); }
+  else { st.start = st.id = st.lastOp = Date.now(); st.stn = home.c; save(); renderSession(); toast('釣行を開始しました'); }
 });
 $('catch').addEventListener('click', () => { if (st.start) newRecord(); else $('sheet').classList.add('on'); });
 $('opts').addEventListener('click', e => {
   const m = e.target.closest('button'); if (!m) return;
-  st.start = st.id = Date.now() - Number(m.dataset.m) * 6e4; st.lastOp = Date.now(); save(); $('sheet').classList.remove('on'); newRecord();
+  st.start = st.id = Date.now() - Number(m.dataset.m) * 6e4; st.lastOp = Date.now(); st.stn = home.c; save(); $('sheet').classList.remove('on'); newRecord();
 });
 
 /* 終了の押し忘れ対策
@@ -792,7 +1017,7 @@ function checkAutoEnd() {
   const id = st.id ?? st.start;
   const catches = recs.filter(r => r.sess === id).map(r => r.t);
   const lastCatch = catches.length ? Math.max(...catches) : null;
-  sessions.push({id, start: st.start, end: lastCatch ?? last, tentative: true, lastOp: last, lastCatch}); saveSessions();
+  sessions.push({id, start: st.start, end: lastCatch ?? last, tentative: true, lastOp: last, lastCatch, stn: st.stn || home.c}); saveSessions();
   st.start = st.id = st.lastOp = null; save();
   ['kpad', 'lureForm', 'sheet', 'viewer'].forEach(k => $(k).classList.remove('on'));
   if ($('entry').classList.contains('on')) dismissEntry();
@@ -837,7 +1062,8 @@ $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') $('shee
 function tick() {
   const n = new Date(), h = hoursNow(), v = tideH(h);
   $('clock').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
-  $('date').textContent = `${n.getMonth() + 1}月${n.getDate()}日（${WEEK[n.getDay()]}）`;
+  $('date').textContent = `${n.getFullYear()}年${n.getMonth() + 1}月${n.getDate()}日`;
+  $('wd').textContent = `${WEEK[n.getDay()]}曜日`;
   $('tide').textContent = Math.round(v);
   $('dir').textContent = tideH(h + 0.1) > v ? '上げ潮' : '下げ潮';
   const nx = extremes(h, h + 26), nh = nx.find(e => e.hi), nl = nx.find(e => !e.hi);
@@ -846,11 +1072,7 @@ function tick() {
   renderSession();
 }
 
-$('temp').innerHTML = `${SAMPLE.temp}<small>℃</small>`;
-$('wx').textContent = SAMPLE.wx;
-$('wind').innerHTML = `${SAMPLE.wind}<small>m/s</small>`;
-$('windDir').textContent = `${DIRS[Math.round(SAMPLE.windDeg / 22.5) % 16]}の風`;
-$('arr').setAttribute('transform', `rotate(${SAMPLE.windDeg + 180})`);
+drawWx(); drawSrc();
 
 const ro = new ResizeObserver(drawTide); ro.observe($('fig'));
 /* ===== 分析 ===== */
@@ -859,14 +1081,59 @@ const SEASON_NAME = {all: '', spring: '春', summer: '夏', autumn: '秋', winte
 const TIDES = ['大潮', '中潮', '小潮', '長潮', '若潮'];
 const tideOf = t => TN[Math.floor(moonAge(new Date(t))) % 30];
 const LSIZE = [[0, 49, '49以下'], [50, 69, '50〜69'], [70, 89, '70〜89'], [90, 109, '90〜109'], [110, 129, '110〜129'], [130, 1e9, '130以上']];
+const MOON8 = ['新月', '三日月', '上弦', '十日夜', '満月', '寝待月', '下弦', '有明月'];
+const moonBin = t => Math.floor(((moonAge(new Date(t)) + SYN / 16) % SYN) / (SYN / 8));
+/* 小さい月の絵（ホームの月と同じ描き方） */
+function miniMoon(a, size = 18) {
+  const p = a / SYN, k = Math.cos(2 * Math.PI * p), rx = (Math.abs(k) * 28).toFixed(2), wax = p < 0.5;
+  const s1 = wax ? 1 : 0, s2 = wax ? (k > 0 ? 0 : 1) : (k > 0 ? 1 : 0);
+  const sp = el('span'); sp.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="#24414a"/><path d="M32 4A28 28 0 0 ${s1} 32 60A${rx} 28 0 0 ${s2} 32 4Z" fill="#f6ebbd"/><circle cx="32" cy="32" r="28" fill="none" stroke="var(--line)" stroke-width="3"/></svg>`;
+  return sp;
+}
+/* 相関係数（−1〜1）と、まっすぐな傾向の線 */
+function corr(ps) {
+  const n = ps.length, mx = ps.reduce((s, p) => s + p.x, 0) / n, my = ps.reduce((s, p) => s + p.y, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0; ps.forEach(p => { sxy += (p.x - mx) * (p.y - my); sxx += (p.x - mx) ** 2; syy += (p.y - my) ** 2; });
+  if (!sxx || !syy) return null;
+  return {r: sxy / Math.sqrt(sxx * syy), a: sxy / sxx, b: my - sxy / sxx * mx};
+}
+const niceStep = span => { const raw = span / 4, m = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 5, 10].map(f => f * m).find(s => s >= raw); };
+function scatter(ps, fit) {
+  const W = 320, H = 220, L = 34, R = 10, T = 10, B = 30;
+  const xs = ps.map(p => p.x), ys = ps.map(p => p.y);
+  const sx = niceStep(Math.max(10, Math.max(...xs) - Math.min(...xs))), sy = niceStep(Math.max(5, Math.max(...ys) - Math.min(...ys)));
+  const x0 = Math.floor(Math.min(...xs) / sx) * sx, x1 = Math.ceil(Math.max(...xs) / sx) * sx || x0 + sx;
+  const y0 = Math.floor(Math.min(...ys) / sy) * sy, y1 = Math.ceil(Math.max(...ys) / sy) * sy || y0 + sy;
+  const X = v => L + (v - x0) / ((x1 - x0) || 1) * (W - L - R), Y = v => T + (1 - (v - y0) / ((y1 - y0) || 1)) * (H - T - B);
+  let g = '';
+  for (let v = x0; v <= x1; v += sx) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H - B}" stroke="var(--line)"/><text x="${X(v)}" y="${H - B + 14}" text-anchor="middle" font-size="11" fill="var(--mute)">${v}</text>`;
+  for (let v = y0; v <= y1; v += sy) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 4}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`;
+  g += `<text x="${W - R}" y="${H - 2}" text-anchor="end" font-size="11" fill="var(--mute)">ルアー（mm）</text>`;
+  if (fit) g += `<line x1="${X(x0)}" y1="${Y(fit.a * x0 + fit.b)}" x2="${X(x1)}" y2="${Y(fit.a * x1 + fit.b)}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"/>`;
+  /* 同じ所の点はまとめて大きくする */
+  const grp = new Map(); ps.forEach(p => { const k = `${p.x}|${p.y}`; grp.set(k, (grp.get(k) || 0) + 1); });
+  grp.forEach((n, k) => { const [x, y] = k.split('|').map(Number);
+    g += `<circle cx="${X(x)}" cy="${Y(y)}" r="${(5 + 2.5 * Math.sqrt(n - 1)).toFixed(1)}" fill="var(--sea)" fill-opacity=".75" stroke="var(--card)" stroke-width="2" data-tip="ルアー${x}mm・魚${y}cm${n > 1 ? `（${n}件）` : ''}" style="cursor:pointer"/>`; });
+  const box = el('div'); box.style.position = 'relative';
+  box.innerHTML = `<div style="font-size:11px;color:var(--mute)">魚（cm）</div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="ルアーのサイズと魚のサイズの散布図">${g}</svg>`;
+  return box;
+}
+const corrWord = r => { const a = Math.abs(r); const s = a < 0.2 ? 'ほとんどありません' : a < 0.4 ? '弱くあります' : a < 0.7 ? '中くらいあります' : '強くあります'; return a < 0.2 ? `ルアーのサイズと魚のサイズの関係は${s}` : `${r > 0 ? '大きい' : '小さい'}ルアーほど大きい魚が釣れる傾向が${s}`; };
 const mmText = k => k.replace('〜', 'mm〜').replace(/(\d)$/, '$1mm').replace('以下', 'mm以下').replace('以上', 'mm以上');
 let an = {fish: '', season: 'all', mode: 'n'};
+/* 潮のタイミングの名前：上3 → 干潮から3〜4時間 */
+const pName = k => `${k[0] === '上' ? '干潮' : '満潮'}から${k[1]}${k[1] === '5' ? '時間以上' : '〜' + (Number(k[1]) + 1) + '時間'}`;
+const THB = [[-999, 49, '50cm未満'], [50, 99, '50〜99cm'], [100, 149, '100〜149cm'], [150, 199, '150〜199cm'], [200, 9999, '200cm以上']];
+const TEMPB = [[-50, 5, '5℃未満'], [5, 10, '5〜9℃'], [10, 15, '10〜14℃'], [15, 20, '15〜19℃'], [20, 25, '20〜24℃'], [25, 30, '25〜29℃'], [30, 99, '30℃以上']];
+const SSTB = [[-5, 10, '10℃未満'], [10, 14, '10〜13℃'], [14, 18, '14〜17℃'], [18, 22, '18〜21℃'], [22, 26, '22〜25℃'], [26, 99, '26℃以上']];
+const WINDB = [[0, 2, '2m未満'], [2, 4, '2〜4m'], [4, 6, '4〜6m'], [6, 8, '6〜8m'], [8, 99, '8m以上']];
+const DIR8 = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
 
 /* 釣りをしていた時間（時間）を、15分ごとに区切って振り分ける */
 function effort(slot, ok) {
   const m = new Map(), list = sessions.slice();
-  if (st.start) list.push({start: st.start, end: Date.now()});
-  list.forEach(s => { for (let t = s.start; t < s.end; t += 9e5) { if (!ok(t)) continue; const k = slot(t); m.set(k, (m.get(k) || 0) + Math.min(9e5, s.end - t) / 36e5); } });
+  if (st.start) list.push({start: st.start, end: Date.now(), stn: st.stn || home.c});
+  list.forEach(s => { const stn = sessStn(s); for (let t = s.start; t < s.end; t += 9e5) { if (!ok(t)) continue; const k = slot(t, stn); m.set(k, (m.get(k) || 0) + Math.min(9e5, s.end - t) / 36e5); } });
   return m;
 }
 const fmtN = v => v == null ? '—' : (Number.isInteger(v) ? String(v) : v.toFixed(1));
@@ -880,7 +1147,7 @@ function analyze() {
   /* 数える：rate のときは釣行の記録がある釣果だけを、釣っていた時間で割る */
   const tally = (keys, keyOf, effKeyOf) => {
     const n = new Map(keys.map(k => [k, 0])), use = rate ? rs.filter(r => sessIds.has(r.sess)) : rs;
-    use.forEach(r => { const k = keyOf(r.t); if (n.has(k)) n.set(k, n.get(k) + cnt(r)); });
+    use.forEach(r => { const k = keyOf(r.t, recStn(r)); if (n.has(k)) n.set(k, n.get(k) + cnt(r)); });
     if (!rate) return keys.map(k => ({k, v: n.get(k), n: n.get(k)}));
     const e = effort(effKeyOf, ok);
     return keys.map(k => { const h = e.get(k) || 0; return {k, v: h >= 0.5 ? n.get(k) / h : null, n: n.get(k), h}; });
@@ -905,7 +1172,30 @@ function analyze() {
   const sz = rs.filter(r => r.size != null).map(r => r.size);
   let bySz = [];
   if (sz.length) { const lo = Math.floor(Math.min(...sz) / 5) * 5, hi = Math.floor(Math.max(...sz) / 5) * 5; for (let b = lo; b <= hi; b += 5) bySz.push({k: `${b}`, v: sz.filter(s => s >= b && s < b + 5).length, n: 0}); bySz.forEach(x => x.n = x.v); }
-  return {rs, total: rs.reduce((s, r) => s + cnt(r), 0), byHour, byTide, byMonth, heat, bySize, byRange, byColor, bySz, withL: withL.length, rate};
+  /* 月の満ち欠け：月齢を8つに分ける */
+  const byMoon = tally([...Array(8).keys()], moonBin, moonBin);
+  /* ルアーのサイズ × 魚のサイズ：両方が入っている記録（1件を点1つ） */
+  const pts = withL.filter(x => x.l.size != null && x.r.size != null).map(x => ({x: x.l.size, y: x.r.size, r: x.r}));
+  /* ⑦ 潮のタイミング（いちばん近い地点の潮位表から）：直前の満潮・干潮から何時間たったか */
+  const phaseKey = (t, stn) => { const e = lastEvent(t, stn); return e ? `${e.hi ? '下' : '上'}${Math.min(5, Math.floor((t - e.t) / 36e5))}` : null; };
+  const byPhase = tally([...[0, 1, 2, 3, 4, 5].map(i => `上${i}`), ...[0, 1, 2, 3, 4, 5].map(i => `下${i}`)], phaseKey, phaseKey);
+  const updKey = (t, stn) => { const e = lastEvent(t, stn); return e ? (e.hi ? '下げ潮' : '上げ潮') : null; };
+  const byUpDown = tally(['上げ潮', '下げ潮'], updKey, updKey);
+  const hKey = (t, stn) => { const v = tideAt(t, stn); if (v == null) return null; const b = THB.find(b => Math.round(v) >= b[0] && Math.round(v) <= b[1]); return b[2]; };
+  const byTH = tally(THB.map(b => b[2]), hKey, hKey);
+  const noTide = rs.filter(r => tideAt(r.t, recStn(r)) == null).length;
+  /* ⑧ 天気（釣れたときの値なので、いつも釣れた数） */
+  const wr = rs.filter(r => r.wx);
+  const wgroup = (bins, val) => bins.map(b => { const v = wr.filter(r => { const x = val(r.wx); return x != null && x >= b[0] && x < b[1]; }).reduce((s, r) => s + cnt(r), 0); return {k: b[2], v, n: v}; });
+  const trim = a => { let i = 0, j = a.length; while (i < j && !a[i].v) i++; while (j > i && !a[j - 1].v) j--; return a.slice(i, j); };
+  const wx = {
+    temp: trim(wgroup(TEMPB, w => w.temp == null ? null : Math.round(w.temp))),
+    sky: ['晴れ', 'くもり', '雨', '雪'].map(k => { const v = wr.filter(r => wxGroup(r.wx.code) === k).reduce((s, r) => s + cnt(r), 0); return {k, v, n: v}; }).filter(d => d.v || d.k !== '雪'),
+    sst: trim(wgroup(SSTB, w => w.sst == null ? null : Math.round(w.sst))),
+    wind: trim(wgroup(WINDB, w => w.wind)),
+    dir: DIR8.map((k, i) => { const v = wr.filter(r => Math.round(r.wx.deg / 45) % 8 === i).reduce((s, r) => s + cnt(r), 0); return {k: `${k}の風`, v, n: v}; }),
+    n: wr.length, sstN: wr.filter(r => r.wx.sst != null).length};
+  return {rs, total: rs.reduce((s, r) => s + cnt(r), 0), byHour, byTide, byMonth, heat, bySize, byRange, byColor, bySz, byMoon, pts, withL: withL.length, rate, byPhase, byUpDown, byTH, noTide, wx};
 }
 
 /* グラフを描く部品 */
@@ -919,7 +1209,7 @@ function vbars(data, label, unit, tipOf, step = 1) {
     i.style.height = d.v ? `${Math.max(2, d.v / max * 100)}%` : '0';
     c.dataset.tip = tipOf(d); c.setAttribute('aria-label', c.dataset.tip); c.append(i); g.append(c);
   });
-  const x = el('div', 'vx'); data.forEach((d, i) => x.append(el('span', '', i % step ? '' : label(d))));
+  const x = el('div', 'vx'); data.forEach((d, i) => { const v = i % step ? '' : label(d); x.append(typeof v === 'string' ? el('span', '', v) : v); });
   box.append(g, x); return box;
 }
 function hbars(data, unit) {
@@ -960,7 +1250,8 @@ function drawAn() {
     const [ht, hbin] = bh ? bh.k.split('|') : [];
     const hText = bh && `${ht}の${hbin * 2}〜${hbin * 2 + 2}時`;
     /* 潮回りの1位と、潮回り×時間帯の1位が同じ潮回りなら、まとめて1つにする */
-    const parts = [bt && (!bh || bt.k !== ht) && bt.k, hText, bl && `${mmText(bl.k)}のルアー`].filter(Boolean);
+    const bp = best(N.byPhase);
+    const parts = [bt && (!bh || bt.k !== ht) && bt.k, hText, bp && pName(bp.k), bl && `${mmText(bl.k)}のルアー`].filter(Boolean);
     s.append(document.createTextNode(`${when ? when + 'の' : ''}${who}は `));
     parts.forEach((p, i) => { if (i) s.append(document.createTextNode('・')); s.append(el('b', '', p)); });
     s.append(document.createTextNode(parts.length ? ' で多く釣れています。' : 'の傾向はまだ出ていません。'));
@@ -1014,8 +1305,51 @@ function drawAn() {
     table(['サイズ', '記録の数'], A.bySz.map(d => [`${d.k}〜${Number(d.k) + 4}cm`, String(d.v)]))));
   else box.append(chart('⑥ 釣れた魚のサイズ', null, el('p', 'wait', 'サイズを入れた記録がまだありません。')));
 
-  box.append(chart('⑦ 満潮・干潮から何時間後', null, el('p', 'wait', '第2段階で潮位の自動取得を始めると表示されます。')));
-  box.append(chart('⑧ 気温・天気・水温・風', null, el('p', 'wait', '第2段階で天気の自動取得を始めると表示されます。')));
+  /* ⑦ 潮のタイミング・潮の高さ（四日市港の潮位表から計算） */
+  if (A.noTide === A.rs.length) box.append(chart('⑦ 潮のタイミング・潮の高さ', null, el('p', 'wait', '潮位表を読み込むと表示されます（電波のある所でアプリを開くと、自動で読み込みます）。')));
+  else {
+    const ph = vbars(A.byPhase.map(d => ({...d, k: pName(d.k)})), d => d.k.match(/から(\d)/)[1], u, tipH);
+    const half = el('div', 'vx'); half.style.gridAutoColumns = 'minmax(0,1fr)';
+    half.append(el('span', '', '↑ 干潮から何時間（上げ潮）'), el('span', '', '↓ 満潮から何時間（下げ潮）'));
+    half.style.fontSize = '12px'; half.style.color = 'var(--ink)';
+    const phBox = el('div'); phBox.append(ph, half);
+    const tnote = `記録した場所にいちばん近い地点の潮位表から計算${A.noTide ? `（潮位表のない記録${A.noTide}件は除く）` : ''}`;
+    box.append(chart('⑦ 満潮・干潮から何時間後', `${rateNote}。${tnote}。0は満潮・干潮から1時間以内`, phBox,
+      table(['潮のタイミング', A.rate ? '1時間あたり' : '匹数'], A.byPhase.map(d => [pName(d.k), fmtN(d.v)]))));
+    box.append(chart('⑦ 上げ潮・下げ潮', null, hbars(A.byUpDown, u), null));
+    box.append(chart('⑦ 潮位の高さ', '釣れたときの潮位（潮見表と同じ高さの数字。50cmごと）', hbars(A.byTH, u),
+      table(['潮位', A.rate ? '1時間あたり' : '匹数'], A.byTH.map(d => [d.k, fmtN(d.v)]))));
+  }
+
+  /* ⑧ 気温・天気・水温・風（釣れたときの値） */
+  if (!A.wx.n) box.append(chart('⑧ 気温・天気・水温・風', null, el('p', 'wait', '天気が付いた記録がまだありません。電波のある所でアプリを開くと、記録の日時・場所の天気を自動で取り込みます。')));
+  else {
+    const wb = el('div');
+    const part = (title, data) => { if (!data.length) return; const h = el('p', 'cs', title); h.style.margin = '12px 0 4px'; h.style.fontWeight = '700'; h.style.color = 'var(--ink)'; wb.append(h, hbars(data, '匹')); };
+    part('気温', A.wx.temp); part('天気', A.wx.sky);
+    if (A.wx.sstN) part('水温（海面の推定値）', A.wx.sst);
+    part('風の強さ', A.wx.wind); part('風の向き（どちらから吹いてくるか）', A.wx.dir);
+    box.append(chart('⑧ 気温・天気・水温・風', `天気が付いた記録 ${A.wx.n}件から。釣れた匹数の合計（天気は釣れたときの値なので、1時間あたりは出せません）`, wb, null));
+  }
+
+  /* ⑨ ルアーのサイズ × 魚のサイズ（魚種を選んだときだけ） */
+  if (!an.fish) box.append(chart('⑨ ルアーのサイズ × 魚のサイズ', null, el('p', 'wait', '上で魚種を選ぶと表示されます（魚種が混ざると、アジとシーバスの違いで関係があるように見えてしまうため）。')));
+  else if (A.pts.length < 3) box.append(chart('⑨ ルアーのサイズ × 魚のサイズ', null, el('p', 'wait', 'ルアー（サイズ入り）と魚のサイズの両方を入れた記録が3件以上になると表示されます。')));
+  else {
+    const c = corr(A.pts), sub = el('div');
+    const msg = el('div', 'sum'); msg.style.margin = '0 0 8px';
+    msg.append(document.createTextNode(c ? corrWord(c.r) + '。' : '点が1か所に集まっていて、関係は計算できません。'));
+    msg.append(el('small', '', `${A.pts.length}件から${c ? `（相関係数 ${c.r.toFixed(2)}）` : ''}${A.pts.length < 10 ? '。記録が少ないので参考程度に見てください' : ''}。点線は全体の傾向です`));
+    sub.append(msg, scatter(A.pts, c && Math.abs(c.r) >= 0.2 ? c : null));
+    const rows = LSIZE.map(b => { const ys = A.pts.filter(p => p.x >= b[0] && p.x <= b[1]).map(p => p.y); return ys.length ? [mmText(b[2]), String(ys.length), (ys.reduce((s, v) => s + v, 0) / ys.length).toFixed(1), String(Math.max(...ys))] : null; }).filter(Boolean);
+    box.append(chart('⑨ ルアーのサイズ × 魚のサイズ', '点1つが記録1件。右上ほど「大きいルアーで大きい魚」', sub, table(['ルアー', '件数', '平均cm', '最大cm'], rows)));
+    box.querySelector('.ch:last-child details').open = true;
+  }
+
+  /* ⑩ 月の満ち欠け */
+  box.append(chart('⑩ 月の満ち欠け（月齢）', rateNote + '。②の潮回りをもっと細かく見たもの',
+    vbars(A.byMoon.map(d => ({...d, k: MOON8[d.k]})), d => { const w = el('span'); w.style.display = 'flex'; w.style.justifyContent = 'center'; w.append(miniMoon(MOON8.indexOf(d.k) * SYN / 8)); return w; }, u, tipH),
+    table(['月の形', '月齢', A.rate ? '1時間あたり' : '匹数'], A.byMoon.map((d, i) => [MOON8[i], `${(((i - 0.5) * SYN / 8 + SYN) % SYN).toFixed(0)}〜${((i + 0.5) * SYN / 8).toFixed(0)}`, fmtN(d.v)]))));
 }
 
 function openAn() {
@@ -1130,7 +1464,7 @@ $('bkIn').addEventListener('change', async e => {
   sessions.push(...addS); saveSessions();
   lures.push(...addL); saveLures();
   if (!pref.fish && data.prefs) { pref = data.prefs; savePref(); }
-  countHtml = ''; renderSession(); drawBkWarn(); openBk();
+  countHtml = ''; renderSession(); drawBkWarn(); openBk(); ensureTide(); fillWx();
   toast(`戻しました：記録${addR.length}件・写真${nPh}枚`);
 });
 $('openBk').addEventListener('click', openBk);
@@ -1156,6 +1490,18 @@ if (standalone && navigator.storage && navigator.storage.persist) navigator.stor
 tick(); drawMoon(); drawTide(); askEnd();
 setInterval(tick, 1000);
 setInterval(() => { drawTide(); drawMoon(); }, 60000);
+/* 潮位表と天気を取りに行く：開いたとき・電波が戻ったとき・30分ごと */
+const refresh = () => {
+  ensureTide(); loadWxNow(); fillWx();
+  /* GPSで今いる所を調べ、いちばん近い地点が変わったら、その潮位表と天気を取り直す */
+  locateHome().then(changed => { if (changed) { ensureTide(); loadWxNow(); } });
+};
+let lastRefresh = 0;
+const refreshSoon = () => { if (Date.now() - lastRefresh > 10 * 6e4) { lastRefresh = Date.now(); refresh(); } };
+refreshSoon();
+setInterval(() => { lastRefresh = Date.now(); refresh(); }, 30 * 6e4);
+window.addEventListener('online', () => { lastRefresh = Date.now(); refresh(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshSoon(); });
 }
 </script>
 </body>
