@@ -107,9 +107,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <button class="cancel" id="askLater">あとで決める（一覧から直せます）</button>
 </div></div>
 
-<style>.entry .panel{max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:0}.entry .acts{position:sticky;bottom:0;background:var(--card);margin:12px -16px 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 14px);border-top:1px solid var(--line)}.eh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.eh h3{margin:0}.pos{font-size:13px;color:var(--mute)}.lab{font-size:14px;color:var(--mute);font-weight:700;margin:16px 0 6px}.fish{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fish button{min-height:58px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:18px;touch-action:manipulation}.fish button[aria-pressed=true]{border-color:var(--sea);background:var(--sea);color:var(--card)}.other{display:none;margin-top:8px;width:100%;min-height:52px;font:inherit;font-size:18px;padding:0 12px;border-radius:12px;border:2px solid var(--sea);background:var(--card);color:var(--ink)}.other.on{display:block}.step{display:flex;align-items:center;gap:10px}.step button{width:68px;min-height:60px;flex:none;border-radius:12px;border:2px solid var(--sea);background:transparent;color:var(--sea);font-size:30px;font-weight:700;line-height:1;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.step .val{flex:1;width:auto;min-height:60px;text-align:center;font-size:34px;font-weight:600;border:0;border-bottom:2px dashed var(--sea);border-radius:0;background:none;color:var(--ink);padding:4px 0}.step .val small{font-size:16px;color:var(--mute);margin-left:2px;font-weight:500}.hint{margin:6px 2px 0!important;font-size:13px!important;color:var(--mute)}.clear{min-height:40px;border:0;background:none;color:var(--mute);font-size:14px;text-decoration:underline;padding:4px 0}.memo{width:100%;min-height:72px;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}.acts{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:18px}.acts button{min-height:62px;border-radius:14px;font-weight:700;font-size:18px}.later{border:2px solid var(--line);background:none;color:var(--ink)}.save{border:0;background:var(--acc);color:#fff;font-size:22px!important}</style>
+<style>.entry .panel{max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:0}.entry .acts{position:sticky;bottom:0;background:var(--card);margin:12px -16px 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 14px);border-top:1px solid var(--line)}.eh{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.eh h3{margin:0}.pos{font-size:13px;color:var(--mute)}.lab{font-size:14px;color:var(--mute);font-weight:700;margin:16px 0 6px}.fish{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fish button{min-height:58px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:18px;touch-action:manipulation}.fish button[aria-pressed=true]{border-color:var(--sea);background:var(--sea);color:var(--card)}.other{display:none;margin-top:8px;width:100%;min-height:52px;font:inherit;font-size:18px;padding:0 12px;border-radius:12px;border:2px solid var(--sea);background:var(--card);color:var(--ink)}.other.on{display:block}.step{display:flex;align-items:center;gap:10px}.step button{width:68px;min-height:60px;flex:none;border-radius:12px;border:2px solid var(--sea);background:transparent;color:var(--sea);font-size:30px;font-weight:700;line-height:1;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.step .val{flex:1;width:auto;min-height:60px;text-align:center;font-size:34px;font-weight:600;border:0;border-bottom:2px dashed var(--sea);border-radius:0;background:none;color:var(--ink);padding:4px 0}.step .val small{font-size:16px;color:var(--mute);margin-left:2px;font-weight:500}.hint{margin:6px 2px 0!important;font-size:13px!important;color:var(--mute)}.clear{min-height:40px;border:0;background:none;color:var(--mute);font-size:14px;text-decoration:underline;padding:4px 0}.memo{width:100%;min-height:72px;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}.acts{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:18px}.acts button{min-height:62px;border-radius:14px;font-weight:700;font-size:18px}.later{border:2px solid var(--line);background:none;color:var(--ink)}.save{border:0;background:var(--acc);color:#fff;font-size:22px!important}.eback{margin-left:auto;min-height:44px;font-size:17px;border:2px solid var(--sea)!important;border-radius:99px;padding:0 16px!important}</style>
 <div class="sheet entry" id="entry"><div class="panel" id="ePanel" role="dialog" aria-modal="true" aria-labelledby="eT">
-  <div class="eh"><h3 id="eT">記録</h3><span class="pos" id="ePos"></span></div>
+  <div class="eh"><h3 id="eT">記録</h3><span class="pos" id="ePos"></span><button class="close eback" id="eBack">戻る</button></div>
   <div class="place" id="ePlace" hidden></div>
   <div class="lab" id="fishLab">魚種</div>
   <div class="fish" id="fish" role="group" aria-labelledby="fishLab"></div>
@@ -123,6 +123,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="lab" id="lureLab">ルアー・エサ</div>
   <div class="seg2" id="eKind" role="group" aria-labelledby="lureLab" style="margin-bottom:8px"><button data-v="lure">ルアー</button><button data-v="bait">エサ</button></div>
   <div class="lures" id="eLures" role="group" aria-labelledby="lureLab"></div>
+  <div id="eColW" hidden><div class="lab" id="eColLab">カラー</div><div class="chips" id="eColors" role="group" aria-labelledby="eColLab"></div><input class="other on" id="eColor" placeholder="ほかの色は文字で入力" enterkeyhint="done" autocomplete="off" aria-label="ルアーのカラー"></div>
   <div class="lab">写真<span id="phCount"></span></div>
   <div class="phs" id="phs"></div>
   <div class="pbtns"><label class="pbtn"><input type="file" accept="image/*" capture="environment" id="camIn">撮影する</label><label class="pbtn"><input type="file" accept="image/*" multiple id="libIn">写真から選ぶ</label></div>
@@ -890,6 +891,9 @@ function openEntry(r) {
         lure: saved ? r.lure ?? null : (pl && !pl.deleted ? pl.id : null),
         bait: saved ? r.bait ?? null : (pb && !pb.deleted ? pb.id : null),
         kind: r.bait ? 'bait' : saved ? 'lure' : (pref.kind || 'lure'), photos: (r.photos || []).slice()};
+  /* ルアーのカラー：保存済みならその記録の色（古い記録はルアーに登録した色）、新しい記録は前回そのルアーで使った色 */
+  const sl = lureById(ef.lure);
+  ef.color = saved ? (('color' in r ? r.color : sl && sl.color) || '') : lastColor(ef.lure, r); ef.colorFor = ef.lure;
   const d = new Date(r.t);
   $('eT').textContent = `記録 ${isToday(r.t) ? '' : `${d.getMonth() + 1}/${d.getDate()} `}${hm(d)}`;
   $('memo').value = r.memo || '';
@@ -899,7 +903,19 @@ function openEntry(r) {
   $('later').className = editMode ? 'del' : 'later';
   drawFish(); drawCount(); drawPos(); drawLures(); drawPhotos();
   $('entry').classList.add('on'); $('ePanel').scrollTop = 0;
+  efSnap = entrySnap();
 }
+/* 開いたときの内容を覚えておき、「戻る」で変わったかどうかを調べる */
+let efSnap = '';
+const entrySnap = () => JSON.stringify([ef.fish, ef.size, ef.count, ef.kind, ef.lure, ef.bait, ef.color, ef.photos, $('memo').value]);
+/* そのルアーで前回使った色。なければルアー登録のときの色 */
+function lastColor(id, skip) {
+  if (id == null) return '';
+  for (let i = recs.length - 1; i >= 0; i--) { const x = recs[i]; if (x !== skip && x.lure === id && x.color) return x.color; }
+  const l = lureById(id); return (l && l.color) || '';
+}
+/* 記録のルアーの色（記録に色がなければ、ルアーに登録した色） */
+const recColor = r => { const l = lureById(r.lure); return l ? (('color' in r ? r.color : l.color) || '') : ''; };
 let editMode = false;
 
 /* 写真：大きいデータなので、記録とは別の保存場所（IndexedDB）に入れる。
@@ -1090,7 +1106,7 @@ $('later').addEventListener('click', () => editMode ? deleteRecord() : later());
 $('entry').addEventListener('click', e => { if (e.target.id === 'entry') dismissEntry(); });
 $('count').addEventListener('click', e => { if (e.target.closest('#pend')) { const p = recs.find(r => !r.fish); if (p) openEntry(p); } });
 /* 記録に入れるルアー・エサ：「ルアー」を選んでいればルアーだけ、「エサ」ならエサだけ */
-const useOf = () => ef.kind === 'bait' ? {lure: null, bait: ef.bait} : {lure: ef.lure, bait: null};
+const useOf = () => ef.kind === 'bait' ? {lure: null, bait: ef.bait, color: null} : {lure: ef.lure, bait: null, color: ef.lure != null && ef.color ? ef.color : null};
 /* 記録入力のルアー・エサ欄：前回のものが選ばれた状態で出る */
 function drawLures() {
   $('eKind').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === ef.kind)));
@@ -1107,7 +1123,28 @@ function drawLures() {
   list.forEach(x => { const b = mk('', x.id, x.name, isB ? baitSub(x) : lureSub(x), x.photo); b.setAttribute('aria-pressed', String(ef[key] === x.id)); box.append(b); });
   const none = mk('none', '', 'なし'); none.setAttribute('aria-pressed', String(ef[key] == null)); box.append(none);
   box.append(mk('add', 'add', isB ? '＋ 新しいエサ' : '＋ 新しいルアー'));
+  drawEColor();
 }
+/* 記録入力のカラー欄：ルアーを選んでいるときだけ出す */
+function drawEColor() {
+  const on = ef.kind !== 'bait' && ef.lure != null; $('eColW').hidden = !on; if (!on) return;
+  if (ef.colorFor !== ef.lure) { ef.color = lastColor(ef.lure, cur); ef.colorFor = ef.lure; }
+  const box = $('eColors'); box.textContent = '';
+  const own = {}; [...lures.map(x => x.color), ...recs.map(x => x.color)].forEach(c => { if (c && !colorCss(c)) own[c] = (own[c] || 0) + 1; });
+  [...LCOLORS.map(c => c[0]), ...Object.keys(own).sort((a, b) => own[b] - own[a]).slice(0, 10)].forEach(c => {
+    const b = el('button'); b.type = 'button'; b.dataset.c = c; const s = swatch(c); if (s) b.append(s, ' '); b.append(c); box.append(b);
+  });
+  $('eColor').value = ef.color; markEColor();
+}
+function markEColor() { $('eColors').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === ef.color))); }
+$('eColors').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; ef.color = ef.color === b.dataset.c ? '' : b.dataset.c; $('eColor').value = ef.color; markEColor(); });
+$('eColor').addEventListener('input', () => { ef.color = $('eColor').value.trim(); markEColor(); });
+$('eColor').addEventListener('keydown', e => { if (e.key === 'Enter') $('eColor').blur(); });
+/* 戻る：修正中に内容を変えていたら、保存せずに戻ってよいか確かめる */
+$('eBack').addEventListener('click', () => {
+  if (editMode && entrySnap() !== efSnap && !confirm('入力した内容を保存せずに戻りますか？')) return;
+  dismissEntry();
+});
 $('eLures').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const isB = ef.kind === 'bait';
@@ -1212,7 +1249,7 @@ function drawRecPage() {
       if (r.fish) main.append(el('b', '', `${r.fish}${r.count > 1 ? ` ×${r.count}匹` : ''}`));
       else main.append(el('b', 'tag', '未入力'));
       const l = lureById(r.lure), bt = baitById(r.bait);
-      const sub = [r.size != null && `${r.count > 1 ? '最大' : ''}${r.size}cm`, l && l.name, bt && `エサ：${bt.name}`, r.photos && r.photos.length && `写真${r.photos.length}枚`, r.memo].filter(Boolean).join('・');
+      const sub = [r.size != null && `${r.count > 1 ? '最大' : ''}${r.size}cm`, l && [l.name, recColor(r)].filter(Boolean).join(' '), bt && `エサ：${bt.name}`, r.photos && r.photos.length && `写真${r.photos.length}枚`, r.memo].filter(Boolean).join('・');
       if (sub) main.append(el('small', '', sub));
       const pl = placeText(r);
       if (pl) main.append(el('small', '', `場所：${pl}`));
@@ -1238,7 +1275,7 @@ $('rList').addEventListener('click', e => {
 const cf = {q: '', fish: '', per: 'all', sort: 'new', photo: false, shown: 40};
 /* さがす言葉をそろえる：全角・半角、ひらがな・カタカナ、大文字・小文字の違いを気にしない */
 const normQ = s => (s || '').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
-const recText = r => { const l = lureById(r.lure), b = baitById(r.bait); return normQ([r.fish, placeText(r), addrText(r.addr), l && l.name, l && l.color, b && b.name, b && b.kind, r.memo].filter(Boolean).join(' ')); };
+const recText = r => { const l = lureById(r.lure), b = baitById(r.bait); return normQ([r.fish, placeText(r), addrText(r.addr), l && l.name, recColor(r), b && b.name, b && b.kind, r.memo].filter(Boolean).join(' ')); };
 const catDate = t => { const d = new Date(t); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${WEEK[d.getDay()]}）${hm(d)}`; };
 function catList() {
   const now = new Date(), words = normQ(cf.q).split(/\s+/).filter(Boolean);
@@ -1270,7 +1307,7 @@ function drawCatPage() {
     t.append(h, el('small', '', catDate(r.t)));
     const l = lureById(r.lure), bt = baitById(r.bait), pl = placeText(r);
     if (pl) t.append(el('small', '', pl));
-    if (l || bt) t.append(el('small', '', l ? `ルアー：${l.name}` : `エサ：${bt.name}`));
+    if (l || bt) t.append(el('small', '', l ? `ルアー：${l.name}${recColor(r) ? `（${recColor(r)}）` : ''}` : `エサ：${bt.name}`));
     b.append(t); box.append(b);
   });
   if (list.length > cf.shown) { const m = el('button', 'cmore', `もっと見る（残り${list.length - cf.shown}件）`); m.dataset.more = '1'; box.append(m); }
@@ -1325,7 +1362,8 @@ function openCatDetail(r) {
   const l = lureById(r.lure), bt = baitById(r.bait), x = l || bt;
   if (x) {
     const u = el('div', 'use'); if (x.photo) u.append(iconImg(x.photo, 'th'));
-    const t = el('div'); t.append(el('div', '', x.name)); const sub = l ? lureSub(l) : baitSub(bt); if (sub) t.append(el('small', '', sub));
+    const t = el('div'); t.append(el('div', '', x.name)); const sub = l ? lureSub({...l, color: recColor(r)}) : baitSub(bt); if (sub) t.append(el('small', '', sub));
+    const sw = l && swatch(recColor(r), 16); if (sw) t.firstChild.prepend(sw, ' ');
     u.append(t); row(l ? 'ルアー' : 'エサ', u);
   }
   const rst = recStn(r), tv = tideAt(r.t, rst), le = tv != null && lastEvent(r.t, rst);
@@ -1938,7 +1976,7 @@ function analyze() {
   const group = (keys, keyOf) => { const m = new Map(keys.map(k => [k, 0])); withL.forEach(x => { const k = keyOf(x.l); if (k != null && m.has(k)) m.set(k, m.get(k) + cnt(x.r)); }); return keys.map(k => ({k, v: m.get(k), n: m.get(k)})); };
   const bySize = group(LSIZE.map(b => b[2]), l => { if (l.size == null) return null; const b = LSIZE.find(b => l.size >= b[0] && l.size <= b[1]); return b && b[2]; });
   const byRange = group(['表層', '中層', '底層'], l => l.range || null);
-  const colCnt = {}; withL.forEach(x => { const c = x.l.color || '（未入力）'; colCnt[c] = (colCnt[c] || 0) + cnt(x.r); });
+  const colCnt = {}; withL.forEach(x => { const c = recColor(x.r) || '（未入力）'; colCnt[c] = (colCnt[c] || 0) + cnt(x.r); });
   const colors = Object.entries(colCnt).sort((a, b) => b[1] - a[1]);
   const byColor = colors.slice(0, 7).map(([k, v]) => ({k, v, n: v}));
   if (colors.length > 7) { const o = colors.slice(7).reduce((s, c) => s + c[1], 0); byColor.push({k: 'その他', v: o, n: o}); }
