@@ -2,7 +2,7 @@
    ・アプリのファイルを iPhone の中に控えておき、まず控えから表示する（速く、圏外でも開ける）
    ・電波があれば裏で新しい版を取りに行き、次に開いたときに新しい版になる
    ・アプリを直したら、下の VERSION の数字を上げる（古い控えを捨てるため） */
-const VERSION = 'v12';
+const VERSION = 'v13';
 const CACHE = `choka-${VERSION}`;
 const FILES = [
   './',

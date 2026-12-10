@@ -35,8 +35,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <body>
 <div class="wrap">
 
-<style>.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:4px 10px;margin-bottom:2px}.hdate{font-size:17px;font-weight:700;color:var(--mute);white-space:nowrap}.hwx{display:grid;justify-items:end;text-align:right;font-size:14px;line-height:1.35;color:var(--mute)}.hwx .l1,.hwx .l2{display:flex;align-items:center;gap:5px;color:var(--ink)}.hwx .wi{font-size:18px;line-height:1}.hwx b{font-size:17px;font-weight:600}.hwx svg{flex:none}.hwx .l3{font-size:12px}
-.flow{display:grid;gap:4px;margin-top:8px;font-size:14px}.flow div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.flow i{flex:none;width:18px;height:5px;border-radius:3px}.flow b{font-weight:700;font-size:16px}.flow small{color:var(--mute);font-size:12px}
+<style>.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:4px 10px;margin-bottom:2px}.hdate{font-size:17px;font-weight:700;color:var(--mute);white-space:nowrap}.mid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start}.hwx{display:grid;justify-items:end;text-align:right;font-size:15px;line-height:1.25;color:var(--mute);margin-top:8px;padding:8px 10px;border-radius:14px;background:var(--bg)}.hwx .l1,.hwx .l2{display:flex;align-items:center;gap:6px;color:var(--ink);white-space:nowrap}.hwx .wi{font-size:30px;line-height:1}.hwx .l1 b{font-size:36px;font-weight:600;line-height:1.05}.hwx .l2{margin-top:6px}.hwx .l2 b{font-size:32px;font-weight:600;line-height:1.05}.hwx .u{font-size:15px;color:var(--mute)}.hwx .wn{font-size:17px;font-weight:700;color:var(--ink)}.hwx svg{flex:none}.hwx .l3{font-size:12px;margin-top:4px}
+.flow{display:grid;gap:8px;margin-top:10px}.flow .fr{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:6px;align-items:center}.flow i{width:22px;height:6px;border-radius:3px}.flow b{font-weight:700;font-size:20px;line-height:1.2;white-space:nowrap}.flow small{grid-column:2;color:var(--mute);font-size:12px;line-height:1.3}
 .tleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin:-2px 0 4px}.tleg span{display:inline-flex;align-items:center;gap:4px}.tleg i{display:inline-block;width:16px;height:4px;border-radius:2px}.tleg i.n{height:10px;width:12px;border-radius:2px;background:var(--nightBg);box-shadow:0 0 0 1px var(--line)}.hspot{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:18px;font-weight:700}.hspot svg{flex:none;color:var(--acc)}.note{font-size:13px;color:var(--mute);margin:8px 2px 0}</style>
 <style>.a2hs{display:none;margin:0 0 12px;padding:14px;border-radius:14px;border:2px solid var(--acc);background:var(--card)}.a2hs.on{display:block}.a2hs b{display:block;font-size:16px}.a2hs p{margin:6px 0 0;font-size:14px;color:var(--mute)}.a2hs ol{margin:6px 0 0;padding-left:1.4em;font-size:15px}.a2hs button{margin-top:8px;border:0;background:none;color:var(--mute);text-decoration:underline;padding:0}</style>
 <section class="a2hs" id="a2hs" aria-labelledby="a2hsT">
@@ -46,10 +46,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <button id="a2hsClose">今は閉じる</button>
 </section>
 
-<style>.hero{padding:18px 18px 10px}.clock{font-size:clamp(56px,18vw,84px);font-weight:600;line-height:1}.tideNow{display:flex;gap:8px;align-items:baseline;margin-top:8px;flex-wrap:wrap}.tideNow b{font-size:30px;font-weight:600}.dir{font-size:14px;padding:2px 10px;border-radius:99px;background:var(--seaT);color:var(--sea);font-weight:700}.fig{position:relative;height:220px;margin-top:6px;display:flex}.fig .tax{flex:none}.tsc{flex:1;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tsc::-webkit-scrollbar{display:none}.tsc svg{display:block}.tnow{position:absolute;right:4px;top:30px;min-height:36px;border-radius:99px;border:2px solid var(--acc);background:var(--card);color:var(--acc);font-weight:700;font-size:14px;padding:0 12px}.tnow[hidden]{display:none}.tday{position:absolute;left:30px;top:0;padding:2px 8px;border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700;box-shadow:0 0 0 1px var(--line);pointer-events:none}.tday.today{background:var(--sea);color:var(--card);box-shadow:none}.thint{font-size:12px;color:var(--mute);margin:-2px 0 4px}
+<style>.hero{padding:18px 18px 10px}.clock{font-size:clamp(56px,18vw,84px);font-weight:600;line-height:1}.tideNow{display:flex;gap:8px;align-items:baseline;margin-top:8px;flex-wrap:wrap}.tideNow b{font-size:46px;font-weight:600;line-height:1}.tideNow .dir{font-size:15px}.dir{font-size:14px;padding:2px 10px;border-radius:99px;background:var(--seaT);color:var(--sea);font-weight:700}.fig{position:relative;height:220px;margin-top:6px;display:flex}.fig .tax{flex:none}.tsc{flex:1;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tsc::-webkit-scrollbar{display:none}.tsc svg{display:block}.tnow{position:absolute;right:4px;top:30px;min-height:36px;border-radius:99px;border:2px solid var(--acc);background:var(--card);color:var(--acc);font-weight:700;font-size:14px;padding:0 12px}.tnow[hidden]{display:none}.tday{position:absolute;left:30px;top:0;padding:2px 8px;border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700;box-shadow:0 0 0 1px var(--line);pointer-events:none}.tday.today{background:var(--sea);color:var(--card);box-shadow:none}.thint{font-size:12px;color:var(--mute);margin:-2px 0 4px}
 .clockRow{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}.mrow b{white-space:nowrap}.side{display:grid;justify-items:end;gap:2px;text-align:right}.wd{font-size:20px;font-weight:700}.mrow{display:flex;align-items:center;gap:8px}.mrow b{font-size:32px;font-weight:700;color:var(--sea);line-height:1.1}.side .s{font-size:12px;color:var(--mute)}.next{display:flex;gap:6px 16px;font-size:14px;color:var(--mute);padding-bottom:6px;flex-wrap:wrap}.next b{color:var(--ink);font-weight:600;white-space:nowrap}</style>
 <section class="card hero" aria-label="時刻と潮位">
-  <div class="htop"><div class="hdate" id="date"></div><div class="hwx" id="hwx"></div></div>
+  <div class="htop"><div class="hdate" id="date"></div></div>
   <div class="clockRow">
     <div class="clock num" id="clock">--:--</div>
     <div class="side">
@@ -57,9 +57,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       <div class="s" id="moonAge"></div>
     </div>
   </div>
+  <div class="mid"><div>
   <div class="hspot"><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true"><path d="M9 1a7.5 7.5 0 0 0-7.5 7.5C1.5 14 9 21 9 21s7.5-7 7.5-12.5A7.5 7.5 0 0 0 9 1Z" fill="currentColor"/><circle cx="9" cy="8.5" r="2.8" fill="var(--card)"/></svg><span id="spot">四日市港</span></div>
   <div class="tideNow"><span>潮位</span><b class="num" id="tide">--</b><span>cm</span><span class="dir" id="dir"></span></div>
   <div class="flow" id="flow"></div>
+  </div><div class="hwx" id="hwx"></div></div>
   <div class="fig" id="fig"></div>
   <div class="tleg" aria-hidden="true"><span><i style="background:var(--slack);height:6px"></i>潮止まり</span><span><i style="background:var(--sea)"></i>ふつう</span><span><i style="background:var(--acc)"></i>潮が速い</span><span><i class="n"></i>夜</span></div>
   <p class="thint" id="thint" hidden>← 指で左右に動かすと、昨日〜1週間先の潮が見られます</p>
@@ -586,9 +588,11 @@ function drawWx() {
   if (!w || w.temp == null) { box.innerHTML = '<div class="l3">天気：電波のある所で取得</div>'; return; }
   const old = Date.now() - w.at > 3 * 36e5, at = new Date(w.at);
   /* 矢印は風が吹いていく向き（北の風なら下向き） */
-  box.innerHTML = `<div class="l1"><span class="wi" aria-hidden="true">${wxIcon(w.code)}</span><span>${WX(w.code)}</span><b class="num">${Math.round(w.temp)}℃</b></div>
-    <div class="l2"><svg width="18" height="18" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="none" stroke="var(--line)" stroke-width="3"/><path d="M0 -13L7 8L0 3L-7 8Z" fill="var(--sea)" transform="rotate(${w.deg + 180})"/></svg><span>${dirName(w.deg)}の風</span><b class="num">${w.wind.toFixed(1)}</b><span>m/s</span></div>
-    <div class="l3">${w.sst != null ? `水温${w.sst.toFixed(1)}℃・` : ''}${old ? `${at.getMonth() + 1}/${at.getDate()} ` : ''}${hm(at)}時点</div>`;
+  box.innerHTML = `<div class="l1"><span class="wi" aria-hidden="true">${wxIcon(w.code)}</span><b class="num">${Math.round(w.temp)}</b><span class="u">℃</span></div>
+    <div class="wn">${WX(w.code)}</div>
+    <div class="l2"><svg width="30" height="30" viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="none" stroke="var(--line)" stroke-width="2.5"/><path d="M0 -13L7 8L0 3L-7 8Z" fill="var(--sea)" transform="rotate(${w.deg + 180})"/></svg><b class="num">${w.wind.toFixed(1)}</b><span class="u">m/s</span></div>
+    <div class="wn">${dirName(w.deg)}の風</div>
+    <div class="l3">${w.sst != null ? `水温${w.sst.toFixed(1)}℃<br>` : ''}${old ? `${at.getMonth() + 1}/${at.getDate()} ` : ''}${hm(at)}時点</div>`;
 }function drawSrc() {
   const where = home.lat == null ? '（位置が分からないため四日市港を表示）' : `（今いる所からいちばん近い地点・約${home.d < 1 ? 1 : Math.round(home.d)}km）`;
   const t = realTide() ? `潮位：気象庁の潮位表「${stnName(home.c)}」の予測値${where}。` : '潮位表をまだ読み込めていません。今はサンプルの潮の曲線です（電波のある所で開くと自動で読み込みます）。';
@@ -1817,14 +1821,14 @@ function drawFlow() {
   const box = $('flow'); box.textContent = '';
   const line = (c, s, note) => {
     if (!s) return;
-    const d = el('div'), i = el('i'); i.style.background = FLOWC[c];
+    const d = el('div', 'fr'), i = el('i'); i.style.background = FLOWC[c];
     const nowIn = s.a <= now;
-    d.append(i, el('span', '', c ? '潮が速い' : '潮止まり'), el('b', 'num', nowIn ? `今〜${hm(new Date(s.b))}` : span(s)), el('small', '', note));
+    d.append(i, el('b', 'num', nowIn ? `今〜${hm(new Date(s.b))}` : span(s)), el('small', '', `${c ? '潮が速い' : '潮止まり'}・${note}`));
     box.append(d);
   };
   const sl = segs.find(s => s.c === 0), fa = segs.find(s => s.c === 2);
   const ev = sl && evs.find(e => e.t >= sl.a - 6e5 && e.t <= sl.b + 6e5);
-  line(0, sl, `${ev ? (ev.hi ? '満潮' : '干潮') : ''}・釣れにくい目安（予想）`);
+  line(0, sl, `${ev ? (ev.hi ? '満潮' : '干潮') + '・' : ''}釣れにくい目安（予想）`);
   line(2, fa, `${fa ? (fa.up ? '上げ' : '下げ') : ''}（予想）`);
 }
 
