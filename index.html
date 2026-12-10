@@ -111,6 +111,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="sheet entry" id="entry"><div class="panel" id="ePanel" role="dialog" aria-modal="true" aria-labelledby="eT">
   <div class="eh"><h3 id="eT">記録</h3><span class="pos" id="ePos"></span></div>
   <div class="place" id="ePlace" hidden></div>
+  <div class="lab">写真<span id="phCount"></span></div>
+  <div class="phs" id="phs"></div>
+  <div class="pbtns"><label class="pbtn"><input type="file" accept="image/*" capture="environment" id="camIn">撮影する</label><label class="pbtn"><input type="file" accept="image/*" multiple id="libIn">写真から選ぶ</label></div>
+  <button class="psave" id="phSave" type="button" hidden>📥 iPhoneの写真に保存</button>
   <div class="lab" id="fishLab">魚種</div>
   <div class="fish" id="fish" role="group" aria-labelledby="fishLab"></div>
   <input class="other" id="other" placeholder="魚の名前を入力" enterkeyhint="done" autocomplete="off" aria-label="魚の名前">
@@ -127,9 +131,6 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="seg2" id="eKind" role="group" aria-labelledby="lureLab" style="margin-bottom:8px"><button data-v="lure">ルアー</button><button data-v="bait">エサ</button></div>
   <div class="lures" id="eLures" role="group" aria-labelledby="lureLab"></div>
   <div id="eColW" hidden><div class="lab" id="eColLab">カラー</div><div class="chips" id="eColors" role="group" aria-labelledby="eColLab"></div><input class="other on" id="eColor" placeholder="ほかの色は文字で入力" enterkeyhint="done" autocomplete="off" aria-label="ルアーのカラー"></div>
-  <div class="lab">写真<span id="phCount"></span></div>
-  <div class="phs" id="phs"></div>
-  <div class="pbtns"><label class="pbtn"><input type="file" accept="image/*" capture="environment" id="camIn">撮影する</label><label class="pbtn"><input type="file" accept="image/*" multiple id="libIn">写真から選ぶ</label></div>
   <div class="lab" id="sitLab">釣れた状況</div>
   <div class="sit" role="group" aria-labelledby="sitLab">
     <div class="sv"><span>実測水温</span><button class="val num" id="wtVal" aria-label="実測水温を数字で入力">--</button></div>
@@ -144,7 +145,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 <style>.lures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lures button,.litem{min-height:58px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;padding:6px 12px;touch-action:manipulation}.lures b,.litem b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.lures small,.litem small{display:block;font-size:12px;color:var(--mute);line-height:1.3}.lures button[aria-pressed=true]{border-color:var(--sea);background:var(--sea);color:var(--card)}.lures button[aria-pressed=true] small{color:inherit;opacity:.85}.lures .none,.lures .add{text-align:center;font-weight:700}.lures .add,.addL{border-style:dashed;color:var(--sea)}.lpage{z-index:15}.lpage .panel,.lform .panel{max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}.lform{z-index:30}.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.ph h3{margin:0}.close{border:0;background:none;color:var(--sea);font-weight:700;padding:0 6px}.addL{width:100%;min-height:58px;border-radius:12px;border:2px dashed;background:none;font-weight:700;font-size:17px;margin-bottom:10px}.llist{display:grid;gap:8px}.litem{width:100%}.empty{color:var(--mute);font-size:14px;text-align:center;padding:12px 0}.f label,.f .fl{display:block;font-size:14px;color:var(--mute);font-weight:700;margin:14px 0 6px}.f input{width:100%;min-height:52px;font:inherit;font-size:18px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg button,.chips button{border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:16px}.seg button[aria-pressed=true]{border-color:var(--sea);background:var(--sea);color:var(--card)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips button{min-height:40px;font-size:14px;padding:0 12px;border-radius:99px;display:inline-flex;align-items:center;gap:5px}.chips button[aria-pressed=true]{border-color:var(--sea);background:var(--sea);color:var(--card)}.f details{margin-top:14px}.f summary{cursor:pointer;color:var(--sea);font-weight:700;min-height:44px;display:flex;align-items:center}.del{border:2px solid var(--line);background:none;color:#c23d17}</style>
 <style>.entry{z-index:25}.grp{margin-top:16px}.grp:first-child{margin-top:0}.gh{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:4px 2px 8px;min-height:44px}.gh b{font-size:17px}.gh small{display:block;font-size:14px;color:var(--mute)}.gh .ed{font-size:13px;color:var(--sea);font-weight:700;text-decoration:underline}.ritem{display:flex;gap:12px;align-items:center;width:100%;min-height:58px;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;padding:8px 12px}.ritem .rt{font-size:18px;font-weight:600;flex:none;width:3.2em}.ritem b{display:block;font-size:16px}.ritem small{display:block;font-size:13px;color:var(--mute);overflow-wrap:anywhere}.ritem .tag{display:inline-block;color:var(--acc)}.none0{margin:4px 2px;font-size:14px;color:var(--mute)}.f input:disabled{opacity:.5}</style>
-<style>.phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}.phs:empty{display:none}.phw{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--bg)}.phw .v{display:block;width:100%;height:100%;padding:0;border:0;background:none}.phw img{display:block;width:100%;height:100%;object-fit:cover}.phw .x{position:absolute;top:4px;right:4px;width:40px;height:40px;min-height:40px;border-radius:50%;border:0;background:rgb(0 0 0 / .6);color:#fff;font-size:18px;line-height:1}.pbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pbtn{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:12px;border:2px solid var(--sea);color:var(--sea);font-weight:700;font-size:17px;cursor:pointer;touch-action:manipulation}.pbtn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.pbtn:focus-within{outline:3px solid var(--acc);outline-offset:2px}.viewer{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:#000}.viewer.on{display:flex}.viewer img{max-width:100%;max-height:100%;object-fit:contain}.viewer .close{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:8px;border-radius:99px;background:rgb(0 0 0 / .55);color:#fff;padding:0 18px}</style>
+<style>.phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}.phs:empty{display:none}.phw{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--bg)}.phw .v{display:block;width:100%;height:100%;padding:0;border:0;background:none}.phw img{display:block;width:100%;height:100%;object-fit:cover}.phw .x{position:absolute;top:4px;right:4px;width:40px;height:40px;min-height:40px;border-radius:50%;border:0;background:rgb(0 0 0 / .6);color:#fff;font-size:18px;line-height:1}.pbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pbtn{position:relative;display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:12px;border:2px solid var(--sea);color:var(--sea);font-weight:700;font-size:17px;cursor:pointer;touch-action:manipulation}.psave{width:100%;min-height:52px;margin-top:8px;border-radius:12px;border:0;background:var(--sea);color:var(--card);font-weight:700;font-size:17px}.psave[hidden]{display:none}.psave:disabled{background:var(--seaT);color:var(--sea);opacity:1}.pbtn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.pbtn:focus-within{outline:3px solid var(--acc);outline-offset:2px}.viewer{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:#000}.viewer.on{display:flex}.viewer img{max-width:100%;max-height:100%;object-fit:contain}.viewer .close{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:8px;border-radius:99px;background:rgb(0 0 0 / .55);color:#fff;padding:0 18px}</style>
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="写真"><img id="vImg" alt="記録の写真"><button class="close" id="vClose">閉じる</button></div>
 
 <style>.kpad{z-index:35}.kpad h3{margin:0}.kpv{display:flex;align-items:baseline;justify-content:center;gap:6px;margin:10px 0 12px;padding:6px;border-radius:12px;background:var(--bg)}.kpv b{font-size:52px;font-weight:600;line-height:1.1}.kpv b.fresh{opacity:.4}.kpv span{font-size:18px;color:var(--mute)}.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.keys button{min-height:68px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:32px;font-weight:600;touch-action:manipulation;user-select:none;-webkit-user-select:none}.keys button:active{background:var(--seaT)}.keys .fn{font-size:18px;font-weight:700;color:var(--mute)}</style>
@@ -1005,9 +1006,12 @@ function drawPhotos() {
     PH.get(id).then(p => { if (p) { const u = URL.createObjectURL(p.thumb); thumbUrls.push(u); img.src = u; } });
   });
   $('phCount').textContent = ef.photos.length ? `（${ef.photos.length}枚）` : '';
+  drawPhSave();
 }
 
-async function addPhotos(files) {
+/* 「撮影する」で撮った元の写真（iPhoneの写真に保存するため、画面を閉じるまで覚えておく） */
+let camShots = [];
+async function addPhotos(files, cam) {
   const rec = cur; if (!rec || !files.length) return;
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   const room = MAX_PHOTOS - ef.photos.length;
@@ -1021,6 +1025,7 @@ async function addPhotos(files) {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       await PH.put({id, blob: big, thumb, t: Date.now()});
       if (cur !== rec) { PH.del(id); return; }   /* 取り込み中に画面を閉じたとき */
+      if (cam) camShots.push({id, file: f, saved: false});
       ef.photos.push(id); ok++; drawPhotos();
     } catch (e) { toast('読み込めない写真がありました'); }
   }
@@ -1031,7 +1036,20 @@ function commitPhotos(r) { (r.photos || []).filter(id => !ef.photos.includes(id)
 /* 修正をやめたとき：新しく足した写真だけ消す */
 function discardPhotos(r) { ef.photos.filter(id => !(r.photos || []).includes(id)).forEach(id => PH.del(id)); }
 
-['camIn', 'libIn'].forEach(k => $(k).addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; addPhotos(fs); }));
+['camIn', 'libIn'].forEach(k => $(k).addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; addPhotos(fs, k === 'camIn'); }));
+/* iPhoneの写真に保存：アプリからは自動で保存できないので、共有の画面を開いて「画像を保存」を押してもらう */
+function drawPhSave() {
+  const mine = camShots.filter(s => ef.photos.includes(s.id)), left = mine.filter(s => !s.saved), b = $('phSave');
+  b.hidden = !mine.length; b.disabled = !left.length;
+  b.textContent = left.length ? `📥 iPhoneの写真に保存${mine.length > 1 ? `（${left.length}枚）` : ''}` : '✓ iPhoneの写真に保存済み';
+}
+$('phSave').addEventListener('click', async () => {
+  const left = camShots.filter(s => ef.photos.includes(s.id) && !s.saved); if (!left.length) return;
+  const files = left.map((s, i) => s.file.name && s.file.type ? s.file : new File([s.file], `choka-${Date.now()}-${i}.jpg`, {type: 'image/jpeg'}));
+  if (!navigator.canShare || !navigator.canShare({files})) return toast('この開き方では保存できません。iPhoneのカメラで撮ってから「写真から選ぶ」で入れてください');
+  try { await navigator.share({files}); left.forEach(s => s.saved = true); drawPhSave(); toast('「画像を保存」を押していれば、写真アプリに入っています'); }
+  catch (e) { if (e.name !== 'AbortError') toast('保存の画面を開けませんでした'); }
+});
 $('phs').addEventListener('click', e => {
   const x = e.target.closest('[data-del]');
   if (x) { ef.photos = ef.photos.filter(id => id !== x.dataset.del); drawPhotos(); return; }
@@ -1048,7 +1066,7 @@ function closeViewer() { $('viewer').classList.remove('on'); $('vImg').removeAtt
 $('viewer').addEventListener('click', closeViewer);
 
 function closeEntry() {
-  $('entry').classList.remove('on'); cur = null; freshRec = null; renderSession(); drawBkWarn();
+  $('entry').classList.remove('on'); cur = null; freshRec = null; camShots = []; renderSession(); drawBkWarn();
   if ($('recPage').classList.contains('on')) drawRecPage();
   if ($('catPage').classList.contains('on')) drawCatPage();
 }
