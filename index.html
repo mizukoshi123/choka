@@ -73,6 +73,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <style>.sess{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-top:10px}.sess .t{font-size:15px}.sess .t b{font-size:22px;font-weight:600}.btn{border-radius:12px;border:2px solid var(--sea);background:transparent;color:var(--sea);font-weight:700;padding:0 16px;flex:none}.btn.end{background:var(--sea);color:var(--card)}.count{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:8px 2px 0}.pend{border-radius:99px;border:2px solid var(--acc);background:none;color:var(--acc);font-weight:700;font-size:14px;padding:0 14px}</style>
 <section class="card sess"><div class="t" id="sessText">釣りをしていません</div><button class="btn" id="sessBtn">釣りを開始</button></section>
 <div class="count" id="count">今日の釣果：0匹</div>
+<button class="bdnews" id="bdNews" type="button" hidden></button>
 <style>.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.mbtn{border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:16px;min-height:52px}</style>
 <nav class="menu" aria-label="メニュー"><button class="mbtn" id="openCat">釣果一覧</button><button class="mbtn" id="openRecs">記録の一覧</button><button class="mbtn" id="openPlan">釣り予定</button><button class="mbtn" id="openAn">分析</button><button class="mbtn" id="openLures">ルアー・エサ</button><button class="mbtn" id="openBk">バックアップ</button><button class="mbtn" id="openShare">友達に教える</button><button class="mbtn" id="openBoard">掲示板</button></nav>
 <style>
@@ -283,6 +284,19 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .pf .prev{padding:10px 12px;border-radius:12px;background:var(--bg);font-size:14px}.pf .prev div{padding:2px 0}
 .pf .acts2{position:sticky;bottom:0;background:var(--card);margin:12px -16px 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 14px);border-top:1px solid var(--line)}
 .pf .panel{padding-bottom:0}
+.bdnews{display:block;width:100%;margin-top:12px;min-height:54px;padding:10px 14px;border-radius:14px;border:2px solid var(--acc);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;text-align:left;line-height:1.4}.bdnews[hidden]{display:none}
+.bd .rxs{font-size:14px;margin-top:6px}.bd .rxs span{color:var(--mute);margin-left:6px}
+.bd .newb{font-size:11px;color:#fff;background:var(--acc);border-radius:99px;padding:1px 7px;margin-left:6px;font-weight:700}
+.bd .nts{margin-top:14px;padding:4px 12px 12px;border-radius:14px;border:2px solid var(--acc)}.bd .nts h4{margin:10px 0 2px}
+.bd .nti{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:10px 2px;font:inherit;font-size:14px;line-height:1.5}
+.bd .rxb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px}
+.bd .rxb button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:78px;padding:6px 2px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:11px;font-weight:700;line-height:1.2;touch-action:manipulation}
+.bd .rxb .e{font-size:24px;line-height:1.1}.bd .rxb b{font-size:15px}
+.bd .rxb button[aria-pressed=true]{border-color:var(--sea);background:#e3f1ef}.bd .rxb button:disabled{opacity:.6}
+.bd .rxw{font-size:13px;color:var(--mute);margin-top:6px}.bd .rxw div{padding:1px 0}
+.bd .cmi{padding:10px 0;border-bottom:1px solid var(--line)}.bd .ch{display:flex;align-items:baseline;gap:8px}.bd .ch .tm{flex:1}
+.bd .cdel{border:0;background:none;color:#c23d17;font-size:13px;text-decoration:underline;min-height:32px;padding:0 4px}
+.bd .cmin{display:block;width:100%;min-height:76px;margin-top:10px;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
 .epost{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px;border-radius:12px;background:var(--bg);font-weight:700;font-size:16px}.epost input{width:24px;height:24px;accent-color:var(--sea)}.epost[hidden]{display:none}
 </style>
 <div class="sheet lpage bd" id="bdPage"><div class="panel" id="bdPanel" role="dialog" aria-modal="true" aria-labelledby="bdT">
@@ -1983,7 +1997,7 @@ const joinUrl = c => `${APP_URL}?join=${c}`;
 /* 招待のリンク（…?join=コード）から開いたときは、コードを覚えておく */
 { const j = new URLSearchParams(location.search).get('join'); if (j) { setJoin(j.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)); try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
 
-const bdView = {state: 'load', board: null, members: [], err: '', posts: [], last: null, end: true, open: false};
+const bdView = {state: 'load', board: null, members: [], err: '', posts: [], last: null, end: true, open: false, notes: []};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const fbErr = e => /permission|insufficient/i.test(e && (e.code || e.message)) ? '許可されていない操作です（掲示板のルールを確かめてください）'
   : /network|unavailable|offline|Failed to fetch|import/i.test(e && (e.code || e.message || String(e))) ? '電波のある所でもう一度ためしてください' : `うまくいきませんでした（${(e && (e.code || e.message)) || e}）`;
@@ -2009,7 +2023,8 @@ async function loadBoard() {
   const b = await F.getDoc(F.doc(db, 'boards', bd.bid));
   const ms = await F.getDocs(F.collection(db, 'boards', bd.bid, 'members'));
   bdView.board = {id: b.id, ...b.data()}; bdView.uid = uid;
-  await loadPosts(false);
+  await loadPosts(false); await loadNotes();
+  seen = {bid: bd.bid, seq: b.data().seq || 0}; saveSeen(); news.posts = 0; setNewsFromNotes(bdView.notes); drawNews();
   bdView.members = ms.docs.map(d => ({uid: d.id, ...d.data()})).sort((a, b) => (a.joined?.seconds || 0) - (b.joined?.seconds || 0));
   bdView.state = 'in';
 }
@@ -2040,6 +2055,7 @@ function drawBoard() {
   const b = v.board, owner = b.owner === v.uid;
   box.innerHTML = `<button class="sbtn" data-act="pick">釣果一覧から選んで投稿する</button>
     <p class="note" style="margin-top:6px">「釣れた！」の保存のときにも投稿できます。投稿は${POST_MAX}件までで、それより古いものは自動で消えます。</p>
+    ${v.notes.length ? `<div class="nts"><h4>📣 お知らせ（${v.notes.length}件）</h4>${noteItems()}<button class="sbtn sub" data-act="readall">お知らせをすべて読んだことにする</button></div>` : ''}
     <div class="bpl">${v.posts.length ? v.posts.map(postCard).join('') : '<p class="empty2">まだ投稿がありません。最初の1匹を投稿してみましょう。</p>'}</div>
     ${v.end ? '' : '<button class="sbtn sub" data-act="more">もっと見る</button>'}
     <button class="sbtn sub" data-act="reload">新しい投稿を読み込む</button>
@@ -2100,12 +2116,14 @@ async function bdAct(act, btn) {
   } else if (act === 'leave') {
     if (!confirm('掲示板を抜けますか？\nもう一度入るには招待コードが必要です。')) return;
     await F.deleteDoc(F.doc(db, 'boards', bd.bid, 'members', uid));
-    bd.bid = null; saveBd(); bdView.state = 'join'; drawBoard(); toast('掲示板を抜けました');
+    bd.bid = null; saveBd(); bdView.state = 'join'; drawBoard(); drawNews(); toast('掲示板を抜けました');
   } else if (act === 'pick') {
     $('bdPage').classList.remove('on'); cf.shown = 40; drawCatPage(); $('catPage').classList.add('on'); $('catPanel').scrollTop = 0;
     toast('投稿する釣果をタップして、「掲示板に投稿する」を押してください');
   } else if (act === 'more') {
     await loadPosts(true); drawBoard();
+  } else if (act === 'readall') {
+    await clearNotes(bdView.notes.slice()); drawBoard();
   } else if (act === 'reload') {
     await loadPosts(false); drawBoard(); toast('最新の投稿を読み込みました');
   } else if (act === 'copy') {
@@ -2119,6 +2137,7 @@ async function bdAct(act, btn) {
 }
 $('bdBody').addEventListener('click', async e => {
   const pc = e.target.closest('[data-post]'); if (pc) return openPost(bdView.posts[+pc.dataset.post]);
+  const nt = e.target.closest('[data-note]'); if (nt) return openNote(+nt.dataset.note);
   const b = e.target.closest('[data-act]'); if (!b) return;
   if (b.dataset.act === 'retry') return openBoard();
   if (b.disabled) return;
@@ -2150,13 +2169,14 @@ async function loadPosts(more) {
   bdView.end = s.docs.length < PAGE;
 }
 const postCard = (p, i) => `<button class="bpi" type="button" data-post="${i}">
-    <div class="who"><span class="av">${esc([...(p.nick || '?')][0])}</span><span><b>${esc(p.nick)}</b>${p.uid === bdView.uid ? '<span class="tagme">自分</span>' : ''}<div class="tm">${esc(tsText(p.at))}</div></span></div>
+    <div class="who"><span class="av">${esc([...(p.nick || '?')][0])}</span><span><b>${esc(p.nick)}</b>${p.uid === bdView.uid ? '<span class="tagme">自分</span>' : ''}${bdView.notes.some(x => x.n === p.n) ? '<span class="newb">新着</span>' : ''}<div class="tm">${esc(tsText(p.at))}</div></span></div>
     ${okImg(p.thumb) ? `<img src="${p.thumb}" alt="${esc(p.fish)}の写真" loading="lazy">` : ''}
     <div class="ft">${esc(p.fish)}${p.sz ? `<span>${esc(p.sz)}</span>` : ''}</div>
     <div class="ln">${esc([p.place || '場所は出していません', p.tide].filter(Boolean).join(' ・ '))}</div>
     ${p.use ? `<div class="ln">${esc(p.use)}</div>` : ''}
     ${p.text ? `<div class="tx">${esc(p.text)}</div>` : ''}
-    ${p.np > 1 ? `<div class="np">写真${p.np}枚</div>` : ''}</button>`;
+    ${p.np > 1 ? `<div class="np">写真${p.np}枚</div>` : ''}
+    ${rxLine(p) || p.cc ? `<div class="rxs">${esc(rxLine(p))}${p.cc ? `<span>💬コメント${p.cc}件</span>` : ''}</div>` : ''}</button>`;
 
 /* 投稿の詳細 */
 let bpPost = null;
@@ -2171,18 +2191,26 @@ async function openPost(p) {
     <div class="cbig">${esc(p.fish)}${p.sz ? ` <span>${esc(p.sz)}</span>` : ''}</div>
     ${p.text ? `<div class="tx">${esc(p.text)}</div>` : ''}
     <dl class="cdl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
-    <div class="soon">コメントとリアクションは、次の版で使えるようになります。</div>
+    <div class="rxb" id="bpRx" role="group" aria-label="リアクション"></div>
+    <div class="rxw" id="bpRxW"></div>
+    <h4 id="bpCmH">コメント</h4>
+    <div id="bpCm"><p class="note">読み込んでいます…</p></div>
+    <textarea class="cmin" id="bpIn" maxlength="200" placeholder="コメントを書く（200文字まで）" aria-label="コメント"></textarea>
+    <button class="sbtn" id="bpSend">コメントを送る</button>
     ${mine || owner ? `<button class="sbtn warn" id="bpDel">${mine ? 'この投稿を消す' : 'この投稿を消す（掲示板を作った人として）'}</button>` : ''}`;
   $('bpPage').classList.add('on'); $('bpPanel').scrollTop = 0;
   const car = $('bpCar');
   if (car) car.onscroll = () => { $('bpNum').textContent = `${Math.round(car.scrollLeft / (car.clientWidth || 1)) + 1} / ${p.np}枚（横にずらすと次の写真）`; };
+  bp.p = p; bp.cms = []; bp.rs = []; bp.mine = []; drawRx(); loadExtras(p);
+  const mineNotes = bdView.notes.filter(x => x.n === p.n);
+  if (mineNotes.length) clearNotes(mineNotes).then(() => { if ($('bdPage').classList.contains('on')) drawBoard(); });
   if (!p.np) return;
   try {
     const {F, db} = await fb(), s = await F.getDocs(F.collection(db, 'boards', bd.bid, 'posts', String(p.n), 'photos'));
     s.docs.forEach(d => { const img = $('bpBody').querySelector(`[data-k="${d.id}"] img`), v = d.data().d; if (img && bpPost === p && okImg(v)) img.src = v; });
   } catch (e) { if (bpPost === p) toast('写真を読み込めませんでした（' + fbErr(e) + '）'); }
 }
-const closePost = () => { $('bpPage').classList.remove('on'); bpPost = null; };
+const closePost = () => { $('bpPage').classList.remove('on'); bpPost = null; bp.p = null; };
 $('bpClose').addEventListener('click', closePost);
 $('bpPage').addEventListener('click', e => { if (e.target.id === 'bpPage') closePost(); });
 $('bpBody').addEventListener('click', async e => {
@@ -2193,7 +2221,7 @@ $('bpBody').addEventListener('click', async e => {
   e.target.disabled = true;
   try {
     const {F, db} = await fb(), ref = F.doc(db, 'boards', bd.bid, 'posts', String(p.n)), wb = F.writeBatch(db);
-    wb.delete(ref); for (let i = 0; i < (p.np || 0); i++) wb.delete(F.doc(ref, 'photos', String(i)));
+    await addPostDeletes(F, wb, ref, p.np);
     await wb.commit();
     bdView.posts = bdView.posts.filter(x => x !== p); closePost(); drawBoard(); toast('投稿を消しました');
   } catch (err) { toast(fbErr(err)); e.target.disabled = false; }
@@ -2280,17 +2308,186 @@ $('pfSend').addEventListener('click', async () => {
       photos.forEach((d, k) => wb.set(F.doc(pref2, 'photos', String(k)), {d}));
       if (n > POST_MAX) {
         const olds = await F.getDocs(F.query(col, F.where('n', '<=', n - POST_MAX), F.limit(5)));
-        olds.docs.forEach(o => { wb.delete(o.ref); for (let k = 0; k < (o.data().np || 0); k++) wb.delete(F.doc(o.ref, 'photos', String(k))); });
+        for (const o of olds.docs) await addPostDeletes(F, wb, o.ref, o.data().np);
       }
       try { await wb.commit(); break; }
       catch (e) { if (i >= 2) throw e; await new Promise(s => setTimeout(s, 400 + Math.random() * 600)); }   /* 仲間と同時に投稿したときは、やり直す */
     }
     r.posted = Date.now(); saveRecs();
+    if (seen.bid === bd.bid) { seen.seq++; saveSeen(); }   /* 自分の投稿は「新しい投稿」に数えない */
     closePf(); toast('掲示板に投稿しました');
     if (cdRec === r) $('cdPost').textContent = '掲示板にもう一度投稿する';
     if ($('bdPage').classList.contains('on') && bdView.state === 'in') { await loadPosts(false); drawBoard(); }
   } catch (e) { toast(fbErr(e)); btn.disabled = false; btn.textContent = '投稿する'; }
 });
+
+/* ===== 掲示板：コメント・リアクション・お知らせ（3回目） =====
+   コメント：posts/{n}/comments/{自動}。リアクション：posts/{n}/reacts/{自分}（押した種類を並べる）。
+   投稿には数（cc＝コメント数、rx＝リアクションの種類ごとの数）を持たせて、一覧ではそれを出す。
+   お知らせ：相手の投稿にコメント・リアクションしたとき notes に1件置く。あて先の本人だけが読み、見たら消す */
+const RX = [['good', '👍', 'いいね'], ['nice', '👏', 'ナイス'], ['fish', '🎣', 'ナイスフィッシュ'], ['big', '😲', 'でかい！'], ['oops', '😂', 'ドンマイ']];
+const rxLine = p => RX.filter(([k]) => ((p.rx || {})[k] || 0) > 0).map(([k, e]) => `${e}${p.rx[k]}`).join(' ');
+const postRef = (F, db, n) => F.doc(db, 'boards', bd.bid, 'posts', String(n));
+const noteRef = (F, db, id) => F.doc(db, 'boards', bd.bid, 'notes', id);
+const bp = {p: null, cms: [], rs: [], mine: [], busy: false};
+
+/* 投稿を消すときは、写真・コメント・リアクションもいっしょに消す */
+async function addPostDeletes(F, wb, ref, np) {
+  for (let k = 0; k < (np || 0); k++) wb.delete(F.doc(ref, 'photos', String(k)));
+  const [cs, rs] = await Promise.all([F.getDocs(F.collection(ref, 'comments')), F.getDocs(F.collection(ref, 'reacts'))]);
+  cs.docs.forEach(d => wb.delete(d.ref)); rs.docs.forEach(d => wb.delete(d.ref));
+  wb.delete(ref);
+}
+
+/* 詳細画面のコメントとリアクションを読む */
+async function loadExtras(p) {
+  try {
+    const {F, db} = await fb(), pr = postRef(F, db, p.n);
+    const [cs, rs] = await Promise.all([F.getDocs(F.query(F.collection(pr, 'comments'), F.orderBy('at'))), F.getDocs(F.collection(pr, 'reacts'))]);
+    if (bp.p !== p) return;
+    bp.cms = cs.docs.map(d => ({id: d.id, ...d.data()})); bp.rs = rs.docs.map(d => ({uid: d.id, ...d.data()}));
+    syncCounts(); drawRx(); drawCm();
+  } catch (e) { if (bp.p === p) { $('bpCm').innerHTML = `<p class="err">${esc(fbErr(e))}</p>`; } }
+}
+/* 読んだ内容から数を数え直して、一覧の表示にも使う（いちばん正確なため） */
+function syncCounts() {
+  const p = bp.p; bp.mine = (bp.rs.find(r => r.uid === bdView.uid) || {}).ks || [];
+  p.rx = Object.fromEntries(RX.map(([k]) => [k, bp.rs.filter(r => (r.ks || []).includes(k)).length]));
+  p.cc = bp.cms.length;
+}
+function drawRx() {
+  const p = bp.p, box = $('bpRx'); if (!p || !box) return;
+  box.innerHTML = RX.map(([k, e, n]) => `<button type="button" data-rx="${k}" aria-pressed="${bp.mine.includes(k)}"><span class="e">${e}</span>${n}<b>${(p.rx || {})[k] || 0}</b></button>`).join('');
+  $('bpRxW').innerHTML = RX.map(([k, e]) => { const ns = bp.rs.filter(r => (r.ks || []).includes(k)).map(r => r.nick); return ns.length ? `<div>${e} ${esc(ns.join('、'))}</div>` : ''; }).join('');
+}
+const canDelCm = c => c.uid === bdView.uid || (bp.p && bp.p.uid === bdView.uid) || (bdView.board && bdView.board.owner === bdView.uid);
+function drawCm() {
+  const box = $('bpCm'); if (!box) return;
+  $('bpCmH').textContent = `コメント（${bp.cms.length}件）`;
+  box.innerHTML = bp.cms.length ? bp.cms.map((c, i) => `<div class="cmi"><div class="ch"><b>${esc(c.nick)}</b><span class="tm">${esc(tsText(c.at))}</span>${canDelCm(c) ? `<button type="button" class="cdel" data-cdel="${i}">消す</button>` : ''}</div><div class="tx">${esc(c.text)}</div></div>`).join('')
+    : '<p class="note">まだコメントがありません。最初のひとことをどうぞ。</p>';
+}
+async function reloadCm(p) {
+  const {F, db} = await fb(), cs = await F.getDocs(F.query(F.collection(postRef(F, db, p.n), 'comments'), F.orderBy('at')));
+  if (bp.p !== p) return; bp.cms = cs.docs.map(d => ({id: d.id, ...d.data()})); p.cc = bp.cms.length; drawCm();
+  if ($('bdPage').classList.contains('on')) drawBoard();
+}
+
+/* リアクションを押す（もう一度押すと外れる） */
+async function toggleRx(k) {
+  const p = bp.p; if (!p || bp.busy) return;
+  bp.busy = true; $('bpRx').querySelectorAll('button').forEach(b => { b.disabled = true; });
+  try {
+    const {F, db, uid} = await fb(), pr = postRef(F, db, p.n), on = !bp.mine.includes(k);
+    const ks = on ? [...bp.mine, k] : bp.mine.filter(x => x !== k), nick = (bd.nick || '?').slice(0, 20);
+    const make = withCount => {
+      const wb = F.writeBatch(db);
+      ks.length ? wb.set(F.doc(pr, 'reacts', uid), {ks, nick}) : wb.delete(F.doc(pr, 'reacts', uid));
+      if (withCount) wb.update(pr, {['rx.' + k]: F.increment(on ? 1 : -1)});
+      if (p.uid !== uid) {
+        const nr = noteRef(F, db, `r_${p.n}_${uid}_${k}`);
+        on ? wb.set(nr, {to: p.uid, from: uid, nick, kind: 'r', k, n: p.n, f: p.fish.slice(0, 30), at: F.serverTimestamp()}) : wb.delete(nr);
+      }
+      return wb.commit();
+    };
+    /* 数がずれていて減らせないときは、数を変えずにリアクションだけ外す */
+    try { await make(true); } catch (e) { if (on) throw e; await make(false); }
+    const r = bp.rs.find(x => x.uid === uid);
+    if (r) r.ks = ks; else bp.rs.push({uid, ks, nick});
+    bp.rs = bp.rs.filter(x => (x.ks || []).length);
+    syncCounts(); if ($('bdPage').classList.contains('on')) drawBoard();
+  } catch (e) { toast(fbErr(e)); }
+  bp.busy = false; drawRx();
+}
+
+/* コメントを送る・消す */
+async function sendCm() {
+  const p = bp.p, btn = $('bpSend'), text = $('bpIn').value.trim();
+  if (!p || btn.disabled) return;
+  if (!text) return toast('コメントを入れてください');
+  btn.disabled = true; btn.textContent = '送っています…';
+  try {
+    const {F, db, uid} = await fb(), pr = postRef(F, db, p.n), cr = F.doc(F.collection(pr, 'comments')), wb = F.writeBatch(db);
+    wb.set(cr, {uid, nick: bd.nick, text: text.slice(0, 200), at: F.serverTimestamp()});
+    wb.update(pr, {cc: F.increment(1)});
+    if (p.uid !== uid) wb.set(noteRef(F, db, 'c_' + cr.id), {to: p.uid, from: uid, nick: bd.nick, kind: 'c', k: '', n: p.n, f: p.fish.slice(0, 30), at: F.serverTimestamp()});
+    await wb.commit();
+    $('bpIn').value = ''; await reloadCm(p); toast('コメントを送りました');
+  } catch (e) { toast(fbErr(e)); }
+  btn.disabled = false; btn.textContent = 'コメントを送る';
+}
+async function delCm(i) {
+  const p = bp.p, c = bp.cms[i]; if (!p || !c || !confirm('このコメントを消しますか？')) return;
+  try {
+    const {F, db, uid} = await fb(), pr = postRef(F, db, p.n), wb = F.writeBatch(db);
+    wb.delete(F.doc(pr, 'comments', c.id));
+    if ((p.cc || 0) > 0) wb.update(pr, {cc: F.increment(-1)});
+    if (c.uid === uid || p.uid === uid) wb.delete(noteRef(F, db, 'c_' + c.id));
+    await wb.commit(); await reloadCm(p); toast('コメントを消しました');
+  } catch (e) { toast(fbErr(e)); }
+}
+$('bpBody').addEventListener('click', e => {
+  const r = e.target.closest('[data-rx]'); if (r) return toggleRx(r.dataset.rx);
+  const d = e.target.closest('[data-cdel]'); if (d) return delCm(+d.dataset.cdel);
+  if (e.target.id === 'bpSend') sendCm();
+});
+
+/* お知らせ */
+const news = {posts: 0, c: 0, r: 0};
+let seen = load('fishBdSeen', {bid: null, seq: 0});
+const saveSeen = () => { try { localStorage.setItem('fishBdSeen', JSON.stringify(seen)); } catch (e) {} };
+const setNewsFromNotes = list => { news.c = list.filter(x => x.kind === 'c').length; news.r = list.length - news.c; };
+function drawNews() {
+  const b = $('bdNews'), mine = [news.c && `コメント${news.c}件`, news.r && `リアクション${news.r}件`].filter(Boolean);
+  const txt = [mine.length && `あなたの投稿に${mine.join('・')}`, news.posts > 0 && `新しい投稿${news.posts}件`].filter(Boolean).join('／');
+  b.hidden = !txt || !bd.bid;
+  if (txt) b.textContent = `📣 掲示板：${txt}`;
+}
+async function loadNotes() {
+  const {F, db, uid} = await fb();
+  const s = await F.getDocs(F.query(F.collection(db, 'boards', bd.bid, 'notes'), F.where('to', '==', uid)));
+  bdView.notes = s.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => (b.at?.seconds || 0) - (a.at?.seconds || 0));
+}
+async function clearNotes(list) {
+  if (!list.length) return;
+  const ids = new Set(list.map(x => x.id));
+  bdView.notes = bdView.notes.filter(x => !ids.has(x.id)); setNewsFromNotes(bdView.notes); drawNews();
+  try { const {F, db} = await fb(), wb = F.writeBatch(db); list.forEach(x => wb.delete(noteRef(F, db, x.id))); await wb.commit(); } catch (e) {}
+}
+/* 同じ投稿へのお知らせは1行にまとめる */
+function noteItems() {
+  const g = new Map();
+  bdView.notes.forEach(x => {
+    const o = g.get(x.n) || {n: x.n, f: x.f, c: 0, r: '', who: new Set()};
+    if (x.kind === 'c') o.c++; else o.r += (RX.find(r => r[0] === x.k) || ['', '👍'])[1];
+    o.who.add(x.nick); g.set(x.n, o);
+  });
+  return [...g.values()].map(o => `<button class="nti" type="button" data-note="${o.n}"><b>あなたの「${esc(o.f || '投稿')}」</b>に、${esc([...o.who].join('・'))}さんから ${[o.c && `💬コメント${o.c}件`, o.r && `リアクション ${o.r}`].filter(Boolean).join('・')}</button>`).join('');
+}
+async function openNote(n) {
+  let p = bdView.posts.find(x => x.n === n);
+  if (!p) {
+    try { const {F, db} = await fb(), d = await F.getDoc(postRef(F, db, n)); if (d.exists()) p = d.data(); } catch (e) { return toast(fbErr(e)); }
+  }
+  if (!p) { await clearNotes(bdView.notes.filter(x => x.n === n)); drawBoard(); return toast('この投稿は、もう消されています'); }
+  openPost(p);
+}
+/* アプリを開いたとき・戻ってきたときに、掲示板の様子を少しだけ調べる（読み取り2回ほど） */
+let newsAt = 0;
+async function checkNews() {
+  if (!bd.bid || navigator.onLine === false || Date.now() - newsAt < 6e4 || $('bdPage').classList.contains('on')) return;
+  newsAt = Date.now();
+  try {
+    const {F, db, uid} = await fb(), b = await F.getDoc(F.doc(db, 'boards', bd.bid)), seq = b.data().seq || 0;
+    if (seen.bid !== bd.bid) { seen = {bid: bd.bid, seq}; saveSeen(); }
+    news.posts = Math.max(0, seq - seen.seq);
+    const s = await F.getDocs(F.query(F.collection(db, 'boards', bd.bid, 'notes'), F.where('to', '==', uid)));
+    setNewsFromNotes(s.docs.map(d => d.data())); drawNews();
+  } catch (e) {}
+}
+$('bdNews').addEventListener('click', openBoard);
+setTimeout(checkNews, 2500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNews(); });
 
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
