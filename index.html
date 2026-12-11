@@ -297,6 +297,16 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .bd .cmi{padding:10px 0;border-bottom:1px solid var(--line)}.bd .ch{display:flex;align-items:baseline;gap:8px}.bd .ch .tm{flex:1}
 .bd .cdel{border:0;background:none;color:#c23d17;font-size:13px;text-decoration:underline;min-height:32px;padding:0 4px}
 .bd .cmin{display:block;width:100%;min-height:76px;margin-top:10px;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.bd .tl{margin-top:4px}
+.bd .trow{display:flex;gap:8px;align-items:flex-end;margin:12px 0}.bd .trow.me{flex-direction:row-reverse}
+.bd .trow .av{width:30px;height:30px;font-size:13px}
+.bd .tb{max-width:80%;min-width:0}.bd .trow.me .tb{text-align:right}
+.bd .tn{font-size:12px;color:var(--mute);margin:0 4px 2px}.bd .tn .cdel{min-height:26px;font-size:12px}
+.bd .bub{display:inline-block;text-align:left;padding:8px 12px;border-radius:18px 18px 18px 4px;background:var(--bg);font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.bd .trow.me .bub{border-radius:18px 18px 4px 18px;background:#e3f1ef}
+.bd .rxp{display:inline-block;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--ink)}
+.bd .trow.me .rxp{border-color:#9fd3c9}
+.bd .rxh{margin-top:6px;text-align:center}
 .epost{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px;border-radius:12px;background:var(--bg);font-weight:700;font-size:16px}.epost input{width:24px;height:24px;accent-color:var(--sea)}.epost[hidden]{display:none}
 </style>
 <div class="sheet lpage bd" id="bdPage"><div class="panel" id="bdPanel" role="dialog" aria-modal="true" aria-labelledby="bdT">
@@ -2191,10 +2201,10 @@ async function openPost(p) {
     <div class="cbig">${esc(p.fish)}${p.sz ? ` <span>${esc(p.sz)}</span>` : ''}</div>
     ${p.text ? `<div class="tx">${esc(p.text)}</div>` : ''}
     <dl class="cdl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <h4 id="bpCmH">コメント・リアクション</h4>
+    <div id="bpCm" class="tl"><p class="note">読み込んでいます…</p></div>
     <div class="rxb" id="bpRx" role="group" aria-label="リアクション"></div>
-    <div class="rxw" id="bpRxW"></div>
-    <h4 id="bpCmH">コメント</h4>
-    <div id="bpCm"><p class="note">読み込んでいます…</p></div>
+    <p class="note rxh">押すだけでリアクションが送れます（もう一度押すと取り消し）</p>
     <textarea class="cmin" id="bpIn" maxlength="200" placeholder="コメントを書く（200文字まで）" aria-label="コメント"></textarea>
     <button class="sbtn" id="bpSend">コメントを送る</button>
     ${mine || owner ? `<button class="sbtn warn" id="bpDel">${mine ? 'この投稿を消す' : 'この投稿を消す（掲示板を作った人として）'}</button>` : ''}`;
@@ -2358,14 +2368,23 @@ function syncCounts() {
 function drawRx() {
   const p = bp.p, box = $('bpRx'); if (!p || !box) return;
   box.innerHTML = RX.map(([k, e, n]) => `<button type="button" data-rx="${k}" aria-pressed="${bp.mine.includes(k)}"><span class="e">${e}</span>${n}<b>${(p.rx || {})[k] || 0}</b></button>`).join('');
-  $('bpRxW').innerHTML = RX.map(([k, e]) => { const ns = bp.rs.filter(r => (r.ks || []).includes(k)).map(r => r.nick); return ns.length ? `<div>${e} ${esc(ns.join('、'))}</div>` : ''; }).join('');
 }
 const canDelCm = c => c.uid === bdView.uid || (bp.p && bp.p.uid === bdView.uid) || (bdView.board && bdView.board.owner === bdView.uid);
+const shortT = t => { if (!t) return ''; const d = new Date(t); return isToday(t) ? hm(d) : `${d.getMonth() + 1}/${d.getDate()} ${hm(d)}`; };
 function drawCm() {
   const box = $('bpCm'); if (!box) return;
-  $('bpCmH').textContent = `コメント（${bp.cms.length}件）`;
-  box.innerHTML = bp.cms.length ? bp.cms.map((c, i) => `<div class="cmi"><div class="ch"><b>${esc(c.nick)}</b><span class="tm">${esc(tsText(c.at))}</span>${canDelCm(c) ? `<button type="button" class="cdel" data-cdel="${i}">消す</button>` : ''}</div><div class="tx">${esc(c.text)}</div></div>`).join('')
-    : '<p class="note">まだコメントがありません。最初のひとことをどうぞ。</p>';
+  const items = [
+    ...bp.cms.map((c, i) => ({c, i, t: c.at && c.at.toMillis ? c.at.toMillis() : Date.now(), uid: c.uid, nick: c.nick})),
+    ...bp.rs.flatMap(r => (r.ks || []).map(k => ({k, t: (r.ts || {})[k] || 0, uid: r.uid, nick: r.nick})))
+  ].sort((a, b) => a.t - b.t);
+  const nr = items.length - bp.cms.length;
+  $('bpCmH').textContent = `コメント${bp.cms.length}件・リアクション${nr}件`;
+  box.innerHTML = items.length ? items.map(x => {
+    const me = x.uid === bdView.uid, rx = x.k && (RX.find(r => r[0] === x.k) || ['', '👍', 'いいね']);
+    const head = `${me ? '自分' : esc(x.nick)}${x.t ? `　${shortT(x.t)}` : ''}${x.c && canDelCm(x.c) ? ` <button type="button" class="cdel" data-cdel="${x.i}">消す</button>` : ''}`;
+    const body = x.c ? `<div class="bub">${esc(x.c.text)}</div>` : `<div class="rxp">${esc(x.nick)} が ${rx[1]}${rx[2]}</div>`;
+    return `<div class="trow${me ? ' me' : ''}"><span class="av">${esc([...(x.nick || '?')][0])}</span><div class="tb"><div class="tn">${head}</div>${body}</div></div>`;
+  }).join('') : '<p class="note">まだありません。下のボタンでリアクションするか、ひとこと書いてみましょう。</p>';
 }
 async function reloadCm(p) {
   const {F, db} = await fb(), cs = await F.getDocs(F.query(F.collection(postRef(F, db, p.n), 'comments'), F.orderBy('at')));
@@ -2380,9 +2399,11 @@ async function toggleRx(k) {
   try {
     const {F, db, uid} = await fb(), pr = postRef(F, db, p.n), on = !bp.mine.includes(k);
     const ks = on ? [...bp.mine, k] : bp.mine.filter(x => x !== k), nick = (bd.nick || '?').slice(0, 20);
+    const ts = {...((bp.rs.find(x => x.uid === uid) || {}).ts || {})}; if (on) ts[k] = Date.now(); else delete ts[k];
+    Object.keys(ts).forEach(x => { if (!ks.includes(x)) delete ts[x]; });
     const make = withCount => {
       const wb = F.writeBatch(db);
-      ks.length ? wb.set(F.doc(pr, 'reacts', uid), {ks, nick}) : wb.delete(F.doc(pr, 'reacts', uid));
+      ks.length ? wb.set(F.doc(pr, 'reacts', uid), {ks, nick, ts}) : wb.delete(F.doc(pr, 'reacts', uid));
       if (withCount) wb.update(pr, {['rx.' + k]: F.increment(on ? 1 : -1)});
       if (p.uid !== uid) {
         const nr = noteRef(F, db, `r_${p.n}_${uid}_${k}`);
@@ -2393,9 +2414,10 @@ async function toggleRx(k) {
     /* 数がずれていて減らせないときは、数を変えずにリアクションだけ外す */
     try { await make(true); } catch (e) { if (on) throw e; await make(false); }
     const r = bp.rs.find(x => x.uid === uid);
-    if (r) r.ks = ks; else bp.rs.push({uid, ks, nick});
+    if (r) Object.assign(r, {ks, ts, nick}); else bp.rs.push({uid, ks, nick, ts});
     bp.rs = bp.rs.filter(x => (x.ks || []).length);
-    syncCounts(); if ($('bdPage').classList.contains('on')) drawBoard();
+    syncCounts(); drawCm(); if ($('bdPage').classList.contains('on')) drawBoard();
+    const rk = RX.find(x => x[0] === k); toast(on ? `${rk[1]}${rk[2]}を送りました` : 'リアクションを取り消しました');
   } catch (e) { toast(fbErr(e)); }
   bp.busy = false; drawRx();
 }
