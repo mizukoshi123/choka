@@ -140,6 +140,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   </div>
   <div class="lab"><label for="memo">メモ</label></div>
   <textarea class="memo" id="memo" placeholder="キーボードのマイクで音声入力もできます"></textarea>
+  <label class="epost" id="ePostW" hidden><input type="checkbox" id="ePost">保存したあと、掲示板に投稿する</label>
   <div class="acts"><button class="later" id="eCancel">キャンセル</button><button class="later" id="later">あとで入力</button><button class="save" id="save">保存</button></div>
 </div></div>
 
@@ -202,6 +203,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <p class="cnum" id="cdNum"></p>
   <div class="cbig" id="cdBig"></div>
   <dl class="cdl" id="cdDl"></dl>
+  <button class="sbtn" id="cdPost" hidden>掲示板に投稿する</button>
   <button class="sbtn sub" id="cdEdit">修正する</button>
 </div></div>
 
@@ -260,10 +262,41 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .bd .sbtn.sub{background:none;color:var(--sea);border:2px solid var(--sea)}.bd .sbtn.warn{background:none;color:#c23d17;border:2px solid var(--line)}.bd .sbtn:disabled{opacity:.5}
 .bd .err{color:#c23d17;font-weight:700}.bd .soon{padding:12px;border-radius:12px;border:2px dashed var(--line);color:var(--mute);font-size:14px;margin-top:10px}
 .bd .or{text-align:center;color:var(--mute);font-size:13px;margin:18px 0 0}
+.bpl{display:grid;gap:10px;margin-top:12px}
+.bpi{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:10px 12px;font:inherit}
+.bd .who{display:flex;align-items:center;gap:10px;font-size:15px}.bd .av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--bg);color:var(--sea);display:flex;align-items:center;justify-content:center;font-weight:700}
+.bd .tm{font-size:12px;color:var(--mute)}.bd .tagme{font-size:11px;color:var(--sea);border:1px solid var(--sea);border-radius:99px;padding:0 6px;margin-left:6px;font-weight:700}
+.bpi img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-top:8px;background:var(--bg)}
+.bpi .ft{font-size:19px;font-weight:700;margin-top:6px;line-height:1.3}.bpi .ft span{font-size:15px;font-weight:600;color:var(--mute);margin-left:6px}
+.bpi .ln{font-size:13px;color:var(--mute);margin-top:2px}.bd .tx{font-size:15px;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bpi .np{font-size:12px;color:var(--sea);font-weight:700;margin-top:4px}
+.bd details{margin-top:22px;border-top:1px solid var(--line);padding-top:4px}.bd summary{min-height:50px;display:flex;align-items:center;font-weight:700;color:var(--sea);font-size:16px;cursor:pointer}
+.bd .empty2{padding:18px 12px;border-radius:12px;background:var(--bg);color:var(--mute);font-size:14px;text-align:center}
+.bp{z-index:20}.bp .panel{max-height:96dvh}.bp .who{margin-bottom:10px}
+.pf .pfp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pf .pfp button{position:relative;aspect-ratio:1;padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:var(--bg)}
+.pf .pfp button[aria-pressed=true]{border-color:var(--acc)}.pf .pfp button[aria-pressed=false] img{opacity:.45}
+.pf .pfp img{width:100%;height:100%;object-fit:cover;display:block}
+.pf .pfp b{position:absolute;top:4px;right:4px;min-width:26px;height:26px;border-radius:99px;background:var(--acc);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
+.pf .pfp button[aria-pressed=false] b{display:none}
+.pf .seg2 button:disabled{opacity:.4}
+.pf .prev{padding:10px 12px;border-radius:12px;background:var(--bg);font-size:14px}.pf .prev div{padding:2px 0}
+.pf .acts2{position:sticky;bottom:0;background:var(--card);margin:12px -16px 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 14px);border-top:1px solid var(--line)}
+.pf .panel{padding-bottom:0}
+.epost{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px;border-radius:12px;background:var(--bg);font-weight:700;font-size:16px}.epost input{width:24px;height:24px;accent-color:var(--sea)}.epost[hidden]{display:none}
 </style>
 <div class="sheet lpage bd" id="bdPage"><div class="panel" id="bdPanel" role="dialog" aria-modal="true" aria-labelledby="bdT">
   <div class="ph"><h3 id="bdT">掲示板</h3><button class="close" id="bdClose">閉じる</button></div>
   <div id="bdBody"></div>
+</div></div>
+<div class="sheet lpage bd bp" id="bpPage"><div class="panel" id="bpPanel" role="dialog" aria-modal="true" aria-labelledby="bpT">
+  <div class="ph"><h3 id="bpT">投稿</h3><button class="close" id="bpClose">閉じる</button></div>
+  <div id="bpBody"></div>
+</div></div>
+<div class="sheet lform bd pf" id="pfPage"><div class="panel f" id="pfPanel" role="dialog" aria-modal="true" aria-labelledby="pfT">
+  <div class="ph"><h3 id="pfT">掲示板に投稿</h3><button class="close" id="pfClose">閉じる</button></div>
+  <div id="pfBody"></div>
+  <div class="acts2"><button class="sbtn" id="pfSend" style="margin-top:0">投稿する</button></div>
 </div></div>
 
 <div class="sheet lpage bk" id="bkPage"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="bkT">
@@ -954,6 +987,7 @@ function openEntry(r) {
   $('later').textContent = editMode ? '削除' : 'あとで入力';
   $('later').className = editMode ? 'del' : 'later';
   drawFish(); drawCount(); drawPos(); drawLures(); drawPhotos(); drawSit();
+  $('ePostW').hidden = !bd.bid; $('ePost').checked = false;
   $('entry').classList.add('on'); $('ePanel').scrollTop = 0;
   efSnap = entrySnap();
 }
@@ -1097,12 +1131,13 @@ function closeEntry() {
 function saveEntry() {
   const f = (ef.fish || '').trim();
   if (!f) { toast('魚種を選んでください'); return; }
-  const wasEdit = editMode;
+  const wasEdit = editMode, toPost = !$('ePostW').hidden && $('ePost').checked, rec = cur;
   Object.assign(cur, {fish: f, size: ef.size, count: ef.count, ...useOf(), ...sitOf(), memo: $('memo').value.trim(), saved: Date.now()});
   commitPhotos(cur); saveRecs();
   /* 「前回の魚・サイズ・ルアー・エサ」は、いちばん新しい記録のときだけ更新する */
   if (cur === recs[recs.length - 1]) { pref = {fish: f, size: ef.size ?? pref.size, weight: ef.weight ?? pref.weight, lure: ef.lure, bait: ef.bait, kind: ef.kind}; savePref(); }
   closeEntry(); setTimeout(fillWx, 1500);
+  if (toPost) setTimeout(() => openPostForm(rec), 300);
   toast(`${wasEdit ? '修正' : '保存'}しました：${f}${ef.size != null ? ` ${ef.size}cm` : ''}${ef.count > 1 ? ` ×${ef.count}匹` : ''}`);
 }
 
@@ -1527,12 +1562,14 @@ function openCatDetail(r) {
     row('風', `${dirName(r.wx.deg)}の風 ${r.wx.wind.toFixed(1)}m/s`);
   } else row('天気', '電波のある所で開くと自動で付きます');
   if (r.memo) { const m = el('div', 'memo2', r.memo); row('メモ', m); }
+  $('cdPost').hidden = !bd.bid; $('cdPost').textContent = r.posted ? '掲示板にもう一度投稿する' : '掲示板に投稿する';
   $('catDetail').classList.add('on'); $('cdPanel').scrollTop = 0;
 }
 function closeCatDetail() { $('catDetail').classList.remove('on'); cdUrls.forEach(u => URL.revokeObjectURL(u)); cdUrls = []; cdRec = null; }
 $('cdClose').addEventListener('click', closeCatDetail);
 $('catDetail').addEventListener('click', e => { if (e.target.id === 'catDetail') closeCatDetail(); });
 $('cdCar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openViewer(b.dataset.id); });
+$('cdPost').addEventListener('click', () => openPostForm(cdRec));
 $('cdEdit').addEventListener('click', () => { const r = cdRec; closeCatDetail(); if (r) openEntry(r); });
 
 /* 釣行の開始・終了時刻の修正 */
@@ -1946,7 +1983,7 @@ const joinUrl = c => `${APP_URL}?join=${c}`;
 /* 招待のリンク（…?join=コード）から開いたときは、コードを覚えておく */
 { const j = new URLSearchParams(location.search).get('join'); if (j) { setJoin(j.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)); try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
 
-const bdView = {state: 'load', board: null, members: [], err: ''};
+const bdView = {state: 'load', board: null, members: [], err: '', posts: [], last: null, end: true, open: false};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const fbErr = e => /permission|insufficient/i.test(e && (e.code || e.message)) ? '許可されていない操作です（掲示板のルールを確かめてください）'
   : /network|unavailable|offline|Failed to fetch|import/i.test(e && (e.code || e.message || String(e))) ? '電波のある所でもう一度ためしてください' : `うまくいきませんでした（${(e && (e.code || e.message)) || e}）`;
@@ -1972,6 +2009,7 @@ async function loadBoard() {
   const b = await F.getDoc(F.doc(db, 'boards', bd.bid));
   const ms = await F.getDocs(F.collection(db, 'boards', bd.bid, 'members'));
   bdView.board = {id: b.id, ...b.data()}; bdView.uid = uid;
+  await loadPosts(false);
   bdView.members = ms.docs.map(d => ({uid: d.id, ...d.data()})).sort((a, b) => (a.joined?.seconds || 0) - (b.joined?.seconds || 0));
   bdView.state = 'in';
 }
@@ -2000,7 +2038,12 @@ function drawBoard() {
   }
   /* 参加しているとき */
   const b = v.board, owner = b.owner === v.uid;
-  box.innerHTML = `<div class="soon">投稿・コメント・リアクションは、次の版で使えるようになります。</div>
+  box.innerHTML = `<button class="sbtn" data-act="pick">釣果一覧から選んで投稿する</button>
+    <p class="note" style="margin-top:6px">「釣れた！」の保存のときにも投稿できます。投稿は${POST_MAX}件までで、それより古いものは自動で消えます。</p>
+    <div class="bpl">${v.posts.length ? v.posts.map(postCard).join('') : '<p class="empty2">まだ投稿がありません。最初の1匹を投稿してみましょう。</p>'}</div>
+    ${v.end ? '' : '<button class="sbtn sub" data-act="more">もっと見る</button>'}
+    <button class="sbtn sub" data-act="reload">新しい投稿を読み込む</button>
+    <details id="bdMore"${v.open ? ' open' : ''}><summary>仲間と招待コード（${v.members.length}人）</summary>
     <h4>招待コード</h4>
     <div class="card2"><div class="code num">${esc(showCode(b.code))}</div>
       <div class="qrbox"><canvas id="bdQr" width="200" height="200" role="img" aria-label="招待のQRコード"></canvas></div>
@@ -2014,7 +2057,7 @@ function drawBoard() {
     <h4>自分のニックネーム</h4>
     <input class="cq" id="bdNick" maxlength="20" value="${esc(bd.nick)}" aria-label="ニックネーム">
     <button class="sbtn sub" data-act="nick">ニックネームを変える</button>
-    ${owner ? '<p class="note" style="margin-top:14px">掲示板を作った人は抜けられません（招待コードを作り直せる人がいなくなるため）。</p>' : '<button class="sbtn warn" data-act="leave">掲示板を抜ける</button>'}`;
+    ${owner ? '<p class="note" style="margin-top:14px">掲示板を作った人は抜けられません（招待コードを作り直せる人がいなくなるため）。</p>' : '<button class="sbtn warn" data-act="leave">掲示板を抜ける</button>'}</details>`;
   try { drawQR($('bdQr'), joinUrl(b.code)); } catch (e) {}
 }
 const nickVal = () => ($('bdNick') ? $('bdNick').value : '').trim();
@@ -2058,6 +2101,13 @@ async function bdAct(act, btn) {
     if (!confirm('掲示板を抜けますか？\nもう一度入るには招待コードが必要です。')) return;
     await F.deleteDoc(F.doc(db, 'boards', bd.bid, 'members', uid));
     bd.bid = null; saveBd(); bdView.state = 'join'; drawBoard(); toast('掲示板を抜けました');
+  } else if (act === 'pick') {
+    $('bdPage').classList.remove('on'); cf.shown = 40; drawCatPage(); $('catPage').classList.add('on'); $('catPanel').scrollTop = 0;
+    toast('投稿する釣果をタップして、「掲示板に投稿する」を押してください');
+  } else if (act === 'more') {
+    await loadPosts(true); drawBoard();
+  } else if (act === 'reload') {
+    await loadPosts(false); drawBoard(); toast('最新の投稿を読み込みました');
   } else if (act === 'copy') {
     const txt = `釣果記録の掲示板に参加してね\n招待コード：${showCode(bdView.board.code)}\n${joinUrl(bdView.board.code)}`;
     let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
@@ -2068,6 +2118,7 @@ async function bdAct(act, btn) {
   }
 }
 $('bdBody').addEventListener('click', async e => {
+  const pc = e.target.closest('[data-post]'); if (pc) return openPost(bdView.posts[+pc.dataset.post]);
   const b = e.target.closest('[data-act]'); if (!b) return;
   if (b.dataset.act === 'retry') return openBoard();
   if (b.disabled) return;
@@ -2082,8 +2133,170 @@ $('bdPage').addEventListener('click', e => { if (e.target.id === 'bdPage') $('bd
 /* 招待のリンクから開いたときは、掲示板をすぐ開く */
 if (joinPend && !bd.bid) setTimeout(openBoard, 600);
 
+$('bdBody').addEventListener('toggle', e => { if (e.target.id === 'bdMore') bdView.open = e.target.open; }, true);
+
+/* ===== 掲示板：投稿（2回目） =====
+   投稿は boards/{掲示板}/posts/{通し番号}。写真は大きいので posts/{番号}/photos/{0〜2} に1枚ずつ。
+   一覧には小さい写真（thumb）だけを読むので、通信量が少なくてすむ */
+const POST_MAX = 100, PAGE = 20;
+const okImg = s => typeof s === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
+const tsText = ts => catDate(ts && ts.toDate ? ts.toDate().getTime() : Date.now());
+async function loadPosts(more) {
+  const {F, db} = await fb(), col = F.collection(db, 'boards', bd.bid, 'posts');
+  const q = more && bdView.last ? F.query(col, F.orderBy('n', 'desc'), F.startAfter(bdView.last), F.limit(PAGE)) : F.query(col, F.orderBy('n', 'desc'), F.limit(PAGE));
+  const s = await F.getDocs(q), ps = s.docs.map(d => d.data());
+  bdView.posts = more ? bdView.posts.concat(ps) : ps;
+  bdView.last = s.docs.length ? s.docs[s.docs.length - 1] : (more ? bdView.last : null);
+  bdView.end = s.docs.length < PAGE;
+}
+const postCard = (p, i) => `<button class="bpi" type="button" data-post="${i}">
+    <div class="who"><span class="av">${esc([...(p.nick || '?')][0])}</span><span><b>${esc(p.nick)}</b>${p.uid === bdView.uid ? '<span class="tagme">自分</span>' : ''}<div class="tm">${esc(tsText(p.at))}</div></span></div>
+    ${okImg(p.thumb) ? `<img src="${p.thumb}" alt="${esc(p.fish)}の写真" loading="lazy">` : ''}
+    <div class="ft">${esc(p.fish)}${p.sz ? `<span>${esc(p.sz)}</span>` : ''}</div>
+    <div class="ln">${esc([p.place || '場所は出していません', p.tide].filter(Boolean).join(' ・ '))}</div>
+    ${p.use ? `<div class="ln">${esc(p.use)}</div>` : ''}
+    ${p.text ? `<div class="tx">${esc(p.text)}</div>` : ''}
+    ${p.np > 1 ? `<div class="np">写真${p.np}枚</div>` : ''}</button>`;
+
+/* 投稿の詳細 */
+let bpPost = null;
+async function openPost(p) {
+  if (!p) return; bpPost = p;
+  const mine = p.uid === bdView.uid, owner = bdView.board && bdView.board.owner === bdView.uid;
+  const ul = p.use && p.use.startsWith('エサ') ? 'エサ' : 'ルアー';
+  const rows = [['釣れた日時', catDate(p.t)], ['場所', p.place || '出していません'], ['潮', p.tide], ['天気', p.wx], [ul, (p.use || '').replace(/^(ルアー|エサ)：/, '')], ['釣れた状況', p.sit]].filter(x => x[1]);
+  $('bpBody').innerHTML = `<div class="who"><span class="av">${esc([...(p.nick || '?')][0])}</span><span><b>${esc(p.nick)}</b>${mine ? '<span class="tagme">自分</span>' : ''}<div class="tm">${esc(tsText(p.at))} に投稿</div></span></div>
+    ${p.np ? `<div class="car" id="bpCar">${Array.from({length: p.np}, (_, k) => `<button type="button" data-k="${k}" aria-label="写真を全画面で見る"><img alt="${esc(p.fish)}の写真"${k === 0 && okImg(p.thumb) ? ` src="${p.thumb}"` : ''}></button>`).join('')}</div>
+      <p class="cnum" id="bpNum"${p.np > 1 ? '' : ' hidden'}>1 / ${p.np}枚（横にずらすと次の写真）</p>` : ''}
+    <div class="cbig">${esc(p.fish)}${p.sz ? ` <span>${esc(p.sz)}</span>` : ''}</div>
+    ${p.text ? `<div class="tx">${esc(p.text)}</div>` : ''}
+    <dl class="cdl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <div class="soon">コメントとリアクションは、次の版で使えるようになります。</div>
+    ${mine || owner ? `<button class="sbtn warn" id="bpDel">${mine ? 'この投稿を消す' : 'この投稿を消す（掲示板を作った人として）'}</button>` : ''}`;
+  $('bpPage').classList.add('on'); $('bpPanel').scrollTop = 0;
+  const car = $('bpCar');
+  if (car) car.onscroll = () => { $('bpNum').textContent = `${Math.round(car.scrollLeft / (car.clientWidth || 1)) + 1} / ${p.np}枚（横にずらすと次の写真）`; };
+  if (!p.np) return;
+  try {
+    const {F, db} = await fb(), s = await F.getDocs(F.collection(db, 'boards', bd.bid, 'posts', String(p.n), 'photos'));
+    s.docs.forEach(d => { const img = $('bpBody').querySelector(`[data-k="${d.id}"] img`), v = d.data().d; if (img && bpPost === p && okImg(v)) img.src = v; });
+  } catch (e) { if (bpPost === p) toast('写真を読み込めませんでした（' + fbErr(e) + '）'); }
+}
+const closePost = () => { $('bpPage').classList.remove('on'); bpPost = null; };
+$('bpClose').addEventListener('click', closePost);
+$('bpPage').addEventListener('click', e => { if (e.target.id === 'bpPage') closePost(); });
+$('bpBody').addEventListener('click', async e => {
+  const k = e.target.closest('#bpCar button');
+  if (k) { const s = k.querySelector('img').getAttribute('src'); if (s) { $('vImg').src = s; $('viewer').classList.add('on'); } return; }
+  if (e.target.id !== 'bpDel') return;
+  const p = bpPost; if (!p || !confirm('この投稿を消しますか？\n消すと元に戻せません（iPhoneの中の記録は消えません）。')) return;
+  e.target.disabled = true;
+  try {
+    const {F, db} = await fb(), ref = F.doc(db, 'boards', bd.bid, 'posts', String(p.n)), wb = F.writeBatch(db);
+    wb.delete(ref); for (let i = 0; i < (p.np || 0); i++) wb.delete(F.doc(ref, 'photos', String(i)));
+    await wb.commit();
+    bdView.posts = bdView.posts.filter(x => x !== p); closePost(); drawBoard(); toast('投稿を消しました');
+  } catch (err) { toast(fbErr(err)); e.target.disabled = false; }
+});
+
+/* 投稿に入れる内容（記録から作る。メモと細かい位置は入れない） */
+function postFields(r) {
+  const rst = recStn(r), tv = tideAt(r.t, rst), le = tv != null && lastEvent(r.t, rst);
+  const tide = [TN[Math.floor(moonAge(new Date(r.t))) % 30], le && (le.hi ? '下げ潮' : '上げ潮'), tv != null && `潮位${Math.round(tv)}cm`].filter(Boolean).join('・');
+  const wx = r.wx ? [WX(r.wx.code), `気温${Math.round(r.wx.temp)}℃`, `${dirName(r.wx.deg)}の風${r.wx.wind.toFixed(1)}m/s`, r.wx.sst != null && `水温${r.wx.sst.toFixed(1)}℃`].filter(Boolean).join('・') : '';
+  const l = lureById(r.lure), b = baitById(r.bait);
+  const use = l ? `ルアー：${l.name}${recColor(r) ? `（${recColor(r)}）` : ''}` : b ? `エサ：${b.name}` : '';
+  return {fish: String(r.fish).slice(0, 30), sz: [szText(r), r.count > 1 && `${r.count}匹`].filter(Boolean).join('・').slice(0, 40),
+    tide: tide.slice(0, 60), wx: wx.slice(0, 60), use: use.slice(0, 80), sit: sitText(r).slice(0, 80)};
+}
+const placeOf = r => (addrText(r.addr) || '').slice(0, 40);
+
+/* 投稿の画面 */
+const pf = {r: null, ph: [], place: 'none', urls: []};
+function openPostForm(r) {
+  if (!r || !r.fish) return;
+  if (!bd.bid) return toast('掲示板に参加すると投稿できます（メニューの「掲示板」から）');
+  pf.r = r; pf.ph = (r.photos || []).slice(0, 3); pf.place = placeOf(r) ? 'name' : 'none';
+  pf.urls.forEach(u => URL.revokeObjectURL(u)); pf.urls = [];
+  const f = postFields(r), ids = r.photos || [], pn = placeOf(r), box = $('pfBody');
+  box.innerHTML = `<div class="lab" style="margin-top:0">写真（3枚まで。タップで選ぶ・外す）</div>
+    ${ids.length ? `<div class="pfp" id="pfPh">${ids.map((id, i) => `<button type="button" data-i="${i}" aria-pressed="false" aria-label="${i + 1}枚目の写真"><img alt=""><b></b></button>`).join('')}</div>` : '<p class="note">この記録には写真がありません（写真なしでも投稿できます）。</p>'}
+    <div class="lab">場所</div>
+    <div class="seg2" id="pfPl"><button type="button" data-v="name"${pn ? '' : ' disabled'}>地名だけ</button><button type="button" data-v="none">出さない</button></div>
+    <p class="note" style="margin-top:6px">${pn ? `「地名だけ」にすると「${esc(pn)}」と出ます。細かい釣り場や地図は出ません。` : '地名が分からないため、場所は出しません。'}</p>
+    <div class="lab"><label for="pfText">ひとこと（200文字まで・なくてもよい）</label></div>
+    <textarea class="memo" id="pfText" maxlength="200" placeholder="例：朝マズメに来ました"></textarea>
+    <div class="lab">いっしょに出る内容</div>
+    <div class="prev">${[`<b>${esc(f.fish)}</b> ${esc(f.sz)}`, `釣れた日時：${esc(catDate(r.t))}`, f.tide && `潮：${esc(f.tide)}`, f.wx && `天気：${esc(f.wx)}`, f.use && esc(f.use), f.sit && `状況：${esc(f.sit)}`].filter(Boolean).map(s => `<div>${s}</div>`).join('')}</div>
+    <p class="note" style="margin-top:6px">メモは投稿されません。ニックネーム「${esc(bd.nick)}」で、掲示板の仲間だけに見えます。</p>`;
+  ids.forEach((id, i) => PH.get(id).then(ph => {
+    const img = box.querySelector(`[data-i="${i}"] img`);
+    if (ph && img && pf.r === r) { const u = URL.createObjectURL(ph.thumb || ph.blob); pf.urls.push(u); img.src = u; }
+  }));
+  markPf(); $('pfSend').disabled = false; $('pfSend').textContent = '投稿する';
+  $('pfPage').classList.add('on'); $('pfPanel').scrollTop = 0;
+}
+function markPf() {
+  const ids = pf.r.photos || [];
+  $('pfBody').querySelectorAll('#pfPh button').forEach(b => { const k = pf.ph.indexOf(ids[+b.dataset.i]); b.setAttribute('aria-pressed', String(k >= 0)); b.querySelector('b').textContent = k + 1; });
+  $('pfBody').querySelectorAll('#pfPl button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === pf.place)));
+}
+const closePf = () => { $('pfPage').classList.remove('on'); pf.urls.forEach(u => URL.revokeObjectURL(u)); pf.urls = []; pf.r = null; };
+$('pfClose').addEventListener('click', closePf);
+$('pfPage').addEventListener('click', e => { if (e.target.id === 'pfPage') closePf(); });
+$('pfBody').addEventListener('click', e => {
+  const b = e.target.closest('#pfPh button');
+  if (b) {
+    const id = pf.r.photos[+b.dataset.i];
+    if (pf.ph.includes(id)) pf.ph = pf.ph.filter(x => x !== id);
+    else if (pf.ph.length >= 3) return toast('写真は3枚までです。先にほかの写真を外してください');
+    else pf.ph.push(id);
+    return markPf();
+  }
+  const s = e.target.closest('#pfPl button'); if (s && !s.disabled) { pf.place = s.dataset.v; markPf(); }
+});
+/* 写真を投稿用に小さくする（1枚 約35万文字以内） */
+async function photoData(id, max, q) { const ph = await PH.get(id); return ph ? blobToDataUrl(await shrink(ph.blob, max, q)) : null; }
+async function fitPhoto(id, steps) { for (const [m, q, lim] of steps) { const d = await photoData(id, m, q); if (d && d.length <= lim) return d; } return null; }
+$('pfSend').addEventListener('click', async () => {
+  const r = pf.r, btn = $('pfSend'); if (!r || btn.disabled) return;
+  btn.disabled = true; btn.textContent = '投稿しています…';
+  try {
+    const {F, db, uid} = await fb();
+    const me = await F.getDoc(F.doc(db, 'boards', bd.bid, 'members', uid)).catch(() => null);
+    if (!me || !me.exists()) throw new Error('掲示板に参加していません。掲示板を開いて参加し直してください');
+    if (!r.wx) await Promise.race([fillWx().catch(() => {}), new Promise(s => setTimeout(s, 5000))]);   /* 天気がまだなら、少しだけ待つ */
+    const photos = [];
+    for (const id of pf.ph) { const d = await fitPhoto(id, [[1280, 0.72, 480000], [960, 0.6, 480000], [720, 0.5, 480000]]); if (d) photos.push(d); }
+    const thumb = pf.ph.length ? (await fitPhoto(pf.ph[0], [[480, 0.6, 88000], [320, 0.5, 88000]])) || '' : '';
+    const base = {...postFields(r), uid, nick: me.data().nick, t: r.t, place: pf.place === 'name' ? placeOf(r) : '',
+      text: $('pfText').value.trim().slice(0, 200), thumb, np: photos.length};
+    const bref = F.doc(db, 'boards', bd.bid), col = F.collection(db, 'boards', bd.bid, 'posts');
+    for (let i = 0; ; i++) {
+      /* 通し番号を1つ進めて投稿する。100件を超えたら、いちばん古い投稿をいっしょに消す */
+      const b = await F.getDoc(bref), n = (b.data().seq || 0) + 1, wb = F.writeBatch(db), pref2 = F.doc(col, String(n));
+      wb.update(bref, {seq: n});
+      wb.set(pref2, {...base, n, at: F.serverTimestamp()});
+      photos.forEach((d, k) => wb.set(F.doc(pref2, 'photos', String(k)), {d}));
+      if (n > POST_MAX) {
+        const olds = await F.getDocs(F.query(col, F.where('n', '<=', n - POST_MAX), F.limit(5)));
+        olds.docs.forEach(o => { wb.delete(o.ref); for (let k = 0; k < (o.data().np || 0); k++) wb.delete(F.doc(o.ref, 'photos', String(k))); });
+      }
+      try { await wb.commit(); break; }
+      catch (e) { if (i >= 2) throw e; await new Promise(s => setTimeout(s, 400 + Math.random() * 600)); }   /* 仲間と同時に投稿したときは、やり直す */
+    }
+    r.posted = Date.now(); saveRecs();
+    closePf(); toast('掲示板に投稿しました');
+    if (cdRec === r) $('cdPost').textContent = '掲示板にもう一度投稿する';
+    if ($('bdPage').classList.contains('on') && bdView.state === 'in') { await loadPosts(false); drawBoard(); }
+  } catch (e) { toast(fbErr(e)); btn.disabled = false; btn.textContent = '投稿する'; }
+});
+
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  if ($('viewer').classList.contains('on')) return closeViewer();
+  if ($('pfPage').classList.contains('on')) return closePf();
+  if ($('bpPage').classList.contains('on')) return closePost();
   if ($('bdPage').classList.contains('on')) return $('bdPage').classList.remove('on');
   if ($('sharePage').classList.contains('on')) return $('sharePage').classList.remove('on');
   if ($('stnPick').classList.contains('on')) return $('stnPick').classList.remove('on');
