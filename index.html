@@ -2984,7 +2984,18 @@ const phOf = (t, stn) => { const e = lastEvent(t, stn); return e ? pName(`${e.hi
 const thOf = (t, stn) => { const v = tideAt(t, stn); if (v == null) return null; const b = THB.find(b => Math.round(v) >= b[0] && Math.round(v) <= b[1]); return b ? b[2] : null; };
 const SEAS4 = [['春', [3, 4, 5]], ['夏', [6, 7, 8]], ['秋', [9, 10, 11]], ['冬', [12, 1, 2]]];
 const lureOf = r => lureById(r.lure);
+/* 朝マズメ・夕マズメ：日の出・日の入の前後1時間（その日の、その地点の日の出・日の入から計算） */
+const MZK = ['朝マズメ', '日中', '夕マズメ', '夜'], sunMemo = new Map();
+const mzOf = (t, stn) => {
+  const d = new Date(t), k = `${stn}|${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  if (!sunMemo.has(k)) sunMemo.set(k, sunTimes(d, stnPos(stn)));
+  const s = sunMemo.get(k); if (!s) return null;
+  if (Math.abs(t - s.rise) <= 36e5) return '朝マズメ';
+  if (Math.abs(t - s.set) <= 36e5) return '夕マズメ';
+  return t > s.rise && t < s.set ? '日中' : '夜';
+};
 const DIMS = [
+  {id: 'mz', g: 'いつ', name: '朝マズメ・夕マズメ', keys: MZK, tm: mzOf},
   {id: 'h3', g: 'いつ', name: '時間帯（3時間ごと）', keys: [0, 3, 6, 9, 12, 15, 18, 21].map(h => `${h}〜${h + 3}時`), tm: t => { const h = Math.floor(new Date(t).getHours() / 3) * 3; return `${h}〜${h + 3}時`; }},
   {id: 'hour', g: 'いつ', name: '時間帯（1時間ごと）', keys: [...Array(24).keys()].map(h => `${h}時`), tm: t => `${new Date(t).getHours()}時`},
   {id: 'month', g: 'いつ', name: '月', keys: [...Array(12).keys()].map(i => `${i + 1}月`), tm: t => `${new Date(t).getMonth() + 1}月`},
