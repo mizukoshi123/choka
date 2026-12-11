@@ -360,6 +360,25 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .hm{display:grid;grid-template-columns:3.2em repeat(12,minmax(0,1fr));gap:2px;font-size:11px;color:var(--mute)}
 .hm .rl{font-size:13px;color:var(--ink);display:flex;align-items:center}.hm .ct{text-align:center}
 .hm .cell{aspect-ratio:1;border-radius:3px;background:var(--bg);cursor:pointer}
+.cus h4{margin:20px 0 6px;font-size:16px}.cus>.cs{margin:0 0 8px;font-size:13px;color:var(--mute)}
+.cus select,.csr input{width:100%;min-height:48px;font:inherit;font-size:16px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.cub{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.cubh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+.cubh button,.csr button{min-height:38px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--mute);font:inherit;font-size:14px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips.h24{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.chips button{min-height:38px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.chips.h24 button{padding:0}
+.chips button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:var(--card);font-weight:700}
+.cuc{margin-top:18px;padding:12px;border-radius:12px;background:var(--bg);font-size:14px;line-height:1.6}.cuc b{font-size:20px}.cuc .few{display:block;color:var(--acc);font-weight:700}
+.cleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin:0 0 8px}.cleg span{display:inline-flex;align-items:center;gap:4px}.cleg i{width:12px;height:12px;border-radius:3px}
+.hb .t.st i{border-radius:0;box-shadow:inset -2px 0 0 var(--card)}.hb .t.st i:last-child{border-radius:0 4px 4px 0;box-shadow:none}
+.hb .gs{grid-column:1/-1;font-size:13px;font-weight:700;margin-top:6px}
+.chm{display:grid;gap:2px;font-size:11px;color:var(--mute)}.chm .rl{font-size:13px;color:var(--ink);display:flex;align-items:center;padding-right:4px}
+.chm .ct{text-align:center;line-height:1.2;align-self:end;overflow-wrap:anywhere}.chm .cell{height:30px;border-radius:3px;background:var(--bg);cursor:pointer}
+.cutb{overflow-x:auto}.cutb table{min-width:100%;white-space:nowrap}
+.csr{display:flex;gap:6px}.csr button{color:var(--sea);border-color:var(--sea);font-weight:700}
+.csv{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.csv span{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.csv button{min-height:40px;border:0;background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:0 12px}.csv button+button{color:var(--mute);padding:0 12px;border-left:1px solid var(--line)}
 .hmk{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--mute)}.hmk span{width:18px;height:12px;border-radius:2px}
 .ch details{margin-top:6px;font-size:13px}.ch summary{color:var(--sea);cursor:pointer;min-height:36px;display:flex;align-items:center}
 .ch table{border-collapse:collapse;width:100%;font-size:13px}.ch td,.ch th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:right}.ch th:first-child,.ch td:first-child{text-align:left}
@@ -369,6 +388,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="sheet lpage an" id="anPage"><div class="panel" id="anPanel" role="dialog" aria-modal="true" aria-labelledby="anT">
   <div class="ph"><h3 id="anT">分析</h3><button class="close" id="anClose">閉じる</button></div>
   <div class="anf">
+    <div class="seg2" id="anView" role="group" aria-label="分析の種類"><button data-v="std">いつものグラフ</button><button data-v="cus">自分で分析</button></div>
     <select id="anFish" aria-label="魚種"></select>
     <div class="seg2" id="anSeason" role="group" aria-label="季節"><button data-v="all">すべて</button><button data-v="spring">春</button><button data-v="summer">夏</button><button data-v="autumn">秋</button><button data-v="winter">冬</button></div>
     <div class="seg2" id="anMode" role="group" aria-label="グラフの数え方"><button data-v="n">釣れた数</button><button data-v="r">1時間あたり</button></div>
@@ -2685,7 +2705,7 @@ function scatter(ps, fit) {
 }
 const corrWord = r => { const a = Math.abs(r); const s = a < 0.2 ? 'ほとんどありません' : a < 0.4 ? '弱くあります' : a < 0.7 ? '中くらいあります' : '強くあります'; return a < 0.2 ? `ルアーのサイズと魚のサイズの関係は${s}` : `${r > 0 ? '大きい' : '小さい'}ルアーほど大きい魚が釣れる傾向が${s}`; };
 const mmText = k => k.replace('〜', 'mm〜').replace(/(\d)$/, '$1mm').replace('以下', 'mm以下').replace('以上', 'mm以上');
-let an = {fish: '', season: 'all', mode: 'n'};
+let an = {fish: '', season: 'all', mode: 'n', view: 'std'};
 /* 潮のタイミングの名前：上3 → 干潮から3〜4時間 */
 const pName = k => `${k[0] === '上' ? '干潮' : '満潮'}から${k[1]}${k[1] === '5' ? '時間以上' : '〜' + (Number(k[1]) + 1) + '時間'}`;
 const THB = [[-999, 49, '50cm未満'], [50, 99, '50〜99cm'], [100, 149, '100〜149cm'], [150, 199, '150〜199cm'], [200, 9999, '200cm以上']];
@@ -2819,6 +2839,7 @@ function chart(title, sub, body, tbl) {
 }
 
 function drawAn() {
+  if (an.view === 'cus') return drawCus();
   const A = analyze(), box = $('anBody'); box.textContent = '';
   const u = A.rate ? '匹/時' : '匹', who = an.fish || 'すべての魚', when = SEASON_NAME[an.season];
   const tipH = d => d.v == null ? `${d.k}：釣りの時間が短いため出していません` : `${d.k}：${fmtN(d.v)}${u}` + (A.rate ? `（${d.n}匹 ÷ ${d.h.toFixed(1)}時間）` : '');
@@ -2955,6 +2976,190 @@ function drawAn() {
   }
 }
 
+/* ===== 自分で分析：条件・横軸・色分けを自分で選ぶ ===== */
+const CUSC = ['light-dark(#257de0,#338ced)', 'light-dark(#f47230,#e76624)', 'light-dark(#00b894,#00a888)', 'light-dark(#f2a600,#d28e05)', 'light-dark(#ee7fac,#e24d8b)', 'light-dark(#008a17,#0aac23)'], CUSO = 'light-dark(#9aa5a6,#5d6f72)';
+const rngOf = (B, v) => { if (v == null || isNaN(v)) return null; const b = B.find(b => v >= b[0] && v < b[1]); return b ? b[2] : null; };
+const updOf = (t, stn) => { const e = lastEvent(t, stn); return e ? (e.hi ? '下げ潮' : '上げ潮') : null; };
+const phOf = (t, stn) => { const e = lastEvent(t, stn); return e ? pName(`${e.hi ? '下' : '上'}${Math.min(5, Math.floor((t - e.t) / 36e5))}`) : null; };
+const thOf = (t, stn) => { const v = tideAt(t, stn); if (v == null) return null; const b = THB.find(b => Math.round(v) >= b[0] && Math.round(v) <= b[1]); return b ? b[2] : null; };
+const SEAS4 = [['春', [3, 4, 5]], ['夏', [6, 7, 8]], ['秋', [9, 10, 11]], ['冬', [12, 1, 2]]];
+const lureOf = r => lureById(r.lure);
+const DIMS = [
+  {id: 'h3', g: 'いつ', name: '時間帯（3時間ごと）', keys: [0, 3, 6, 9, 12, 15, 18, 21].map(h => `${h}〜${h + 3}時`), tm: t => { const h = Math.floor(new Date(t).getHours() / 3) * 3; return `${h}〜${h + 3}時`; }},
+  {id: 'hour', g: 'いつ', name: '時間帯（1時間ごと）', keys: [...Array(24).keys()].map(h => `${h}時`), tm: t => `${new Date(t).getHours()}時`},
+  {id: 'month', g: 'いつ', name: '月', keys: [...Array(12).keys()].map(i => `${i + 1}月`), tm: t => `${new Date(t).getMonth() + 1}月`},
+  {id: 'season', g: 'いつ', name: '季節', keys: SEAS4.map(s => s[0]), tm: t => SEAS4.find(s => s[1].includes(new Date(t).getMonth() + 1))[0]},
+  {id: 'tide', g: '潮', name: '潮回り', keys: TIDES, tm: tideOf},
+  {id: 'moon', g: '潮', name: '月の形（月齢）', keys: MOON8, tm: t => MOON8[moonBin(t)]},
+  {id: 'upd', g: '潮', name: '上げ潮・下げ潮', keys: ['上げ潮', '下げ潮'], tm: updOf},
+  {id: 'phase', g: '潮', name: '満潮・干潮から何時間', keys: ['上', '下'].flatMap(a => [0, 1, 2, 3, 4, 5].map(i => pName(a + i))), tm: phOf},
+  {id: 'flow', g: '潮', name: '潮の速さ', keys: FLOWN, tm: flowKey},
+  {id: 'th', g: '潮', name: '潮位の高さ', keys: THB.map(b => b[2]), tm: thOf},
+  {id: 'sky', g: '天気', name: '天気', keys: ['晴れ', 'くもり', '雨', '雪'], of: r => r.wx && r.wx.code != null ? wxGroup(r.wx.code) : null},
+  {id: 'temp', g: '天気', name: '気温', keys: TEMPB.map(b => b[2]), of: r => r.wx && r.wx.temp != null ? rngOf(TEMPB, Math.round(r.wx.temp)) : null},
+  {id: 'sst', g: '天気', name: '水温', keys: SSTB.map(b => b[2]), of: r => { const x = sstOf(r); return x == null ? null : rngOf(SSTB, Math.round(x)); }},
+  {id: 'wind', g: '天気', name: '風の強さ', keys: WINDB.map(b => b[2]), of: r => r.wx ? rngOf(WINDB, r.wx.wind) : null},
+  {id: 'dir', g: '天気', name: '風向き', keys: DIR8.map(k => `${k}の風`), of: r => r.wx && r.wx.deg != null ? `${DIR8[Math.round(r.wx.deg / 45) % 8]}の風` : null},
+  {id: 'lure', g: '道具', name: 'ルアー', of: r => { const l = lureOf(r); return l ? l.name : null; }},
+  {id: 'lsize', g: '道具', name: 'ルアーのサイズ', keys: LSIZE.map(b => mmText(b[2])), of: r => { const l = lureOf(r); if (!l || l.size == null) return null; const b = LSIZE.find(b => l.size >= b[0] && l.size <= b[1]); return b ? mmText(b[2]) : null; }},
+  {id: 'lrange', g: '道具', name: 'ルアーの泳ぐレンジ', keys: ['表層', '中層', '底層'], of: r => { const l = lureOf(r); return l && l.range || null; }},
+  {id: 'color', g: '道具', name: 'ルアーのカラー', of: r => recColor(r) || null},
+  {id: 'bait', g: '道具', name: 'エサ', of: r => { const b = baitById(r.bait); return b ? b.name : null; }},
+  {id: 'fish', g: '魚と場所', name: '魚種', of: r => r.fish || null},
+  {id: 'fsize', g: '魚と場所', name: '魚のサイズ（5cmごと）', num: true, of: r => r.size == null ? null : `${Math.floor(r.size / 5) * 5}cm台`},
+  {id: 'crange', g: '魚と場所', name: '釣れたレンジ', keys: ['表層', '中層', '底'], of: r => r.catchRange || null},
+  {id: 'depth', g: '魚と場所', name: '釣れた深さ', keys: DEPB.map(b => b[2]), of: r => r.depth == null ? null : rngOf(DEPB, r.depth)},
+  {id: 'place', g: '魚と場所', name: '釣り場', of: r => r.pos ? placeText(r) || null : null},
+];
+DIMS.forEach(d => { if (d.tm && !d.of) d.of = r => d.tm(r.t, recStn(r)); });
+const dimOf = id => DIMS.find(d => d.id === id);
+let cus = (() => { try { const x = JSON.parse(localStorage.getItem('fishAnCus')); if (x && x.x) return {f: x.f || {}, x: x.x, c: x.c || '', shape: x.shape || 'bar'}; } catch (_) {} return {f: {}, x: 'h3', c: '', shape: 'bar'}; })();
+const cusKeep = () => { try { localStorage.setItem('fishAnCus', JSON.stringify(cus)); } catch (_) {} };
+const cusSaved = () => { try { const a = JSON.parse(localStorage.getItem('fishAnSaved')); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
+/* 項目の値の一覧（決まった並びがない項目は、多い順） */
+function dimKeys(d, rs) {
+  if (d.keys) return d.keys.slice();
+  const m = {}; rs.forEach(r => { const k = d.of(r); if (k != null) m[k] = (m[k] || 0) + (r.count || 1); });
+  const a = Object.keys(m); return d.num ? a.sort((x, y) => parseFloat(x) - parseFloat(y)) : a.sort((x, y) => m[y] - m[x]);
+}
+
+function cusCalc(base) {
+  const conds = Object.entries(cus.f).map(([id, ks]) => [dimOf(id), ks]).filter(([d, ks]) => d && ks.length);
+  const X = dimOf(cus.x) || DIMS[0], C = cus.c && cus.c !== cus.x ? dimOf(cus.c) : null;
+  const canRate = [X, C, ...conds.map(c => c[0])].every(d => !d || d.tm);
+  const rate = an.mode === 'r' && canRate, cnt = r => r.count || 1;
+  const sessIds = new Set(sessions.map(s => s.id)); if (st.start) sessIds.add(st.id ?? st.start);
+  let rs = base.filter(r => conds.every(([d, ks]) => ks.includes(d.of(r))));
+  if (rate) rs = rs.filter(r => sessIds.has(r.sess));
+  const cell = new Map(), add = (xk, ck, n, h) => { const k = xk + '\u0001' + ck, c = cell.get(k) || {n: 0, h: 0}; c.n += n; c.h += h; cell.set(k, c); };
+  let noX = 0; const tot = {}, totN = rs.reduce((s, r) => s + cnt(r), 0);
+  rs.forEach(r => { const xk = X.of(r); if (xk == null) { noX++; return; } const ck = C ? C.of(r) ?? '（記録なし）' : ''; add(xk, ck, cnt(r), 0); tot[ck] = (tot[ck] || 0) + cnt(r); });
+  if (rate) {
+    const months = SEASONS[an.season], list = sessions.slice();
+    if (st.start) list.push({start: st.start, end: Date.now(), stn: st.stn || home.c});
+    list.forEach(s => { const stn = sessStn(s); for (let t = s.start; t < s.end; t += 9e5) {
+      if (months && !months.includes(new Date(t).getMonth() + 1)) continue;
+      if (!conds.every(([d, ks]) => ks.includes(d.tm(t, stn)))) continue;
+      const xk = X.tm(t, stn); if (xk == null) continue; const ck = C ? C.tm(t, stn) ?? '（記録なし）' : '';
+      add(xk, ck, 0, Math.min(9e5, s.end - t) / 36e5);
+    } });
+  }
+  /* 横軸：決まった並び（数が多いときは両はしの0を省く）、ほかは多い順に12まで */
+  let xs = dimKeys(X, rs);
+  const xSum = k => [...cell.entries()].filter(([q]) => q.split('\u0001')[0] === k).reduce((s, [, c]) => s + c.n + c.h, 0);
+  if (X.keys && xs.length > 8) { let i = 0, j = xs.length; while (i < j && !xSum(xs[i])) i++; while (j > i && !xSum(xs[j - 1])) j--; xs = xs.slice(i, j); }
+  if (!X.keys && xs.length > 12) xs = xs.slice(0, 12);
+  /* 色分け：多い順に6つまで、ほかは「その他」 */
+  let cs = [''], fold = k => k;
+  if (C) {
+    const all = (C.keys ? [...C.keys, '（記録なし）'] : dimKeys(C, rs).concat('（記録なし）')).filter(k => tot[k] || (rate && [...cell.keys()].some(q => q.endsWith('\u0001' + k))));
+    const order = C.keys ? all : all.sort((a, b) => (tot[b] || 0) - (tot[a] || 0));
+    const top = all.length > 7 ? [...order].sort((a, b) => (tot[b] || 0) - (tot[a] || 0)).slice(0, 6) : order;
+    cs = order.filter(k => top.includes(k)); if (all.length > 7) { cs.push('その他'); fold = k => top.includes(k) ? k : 'その他'; }
+  }
+  const val = {}; cell.forEach((c, k) => { const [xk, ck] = k.split('\u0001'), q = xk + '\u0001' + fold(ck), v = val[q] || (val[q] = {n: 0, h: 0}); v.n += c.n; v.h += c.h; });
+  const get = (xk, ck) => { const c = val[xk + '\u0001' + ck] || {n: 0, h: 0}; return {k: xk, c: ck, n: c.n, h: c.h, v: rate ? (c.h >= 0.5 ? c.n / c.h : null) : c.n}; };
+  if (!X.keys && dimKeys(X, rs).length > 12) { xs.push('その他'); const keep = new Set(xs); val; Object.keys(val).forEach(q => { const [xk, ck] = q.split('\u0001'); if (!keep.has(xk)) { const o = val['その他\u0001' + ck] || (val['その他\u0001' + ck] = {n: 0, h: 0}); o.n += val[q].n; o.h += val[q].h; } }); }
+  return {rs, totN, X, C, xs, cs, get, rate, canRate, noX, conds};
+}
+
+function drawCus() {
+  const box = $('anBody'); box.textContent = '';
+  const months = SEASONS[an.season];
+  const base = recs.filter(r => r.fish && (!months || months.includes(new Date(r.t).getMonth() + 1)) && (!an.fish || r.fish === an.fish));
+  const w = el('section', 'cus');
+  const sel = (id, first, cur, skip) => {
+    const s = el('select'); s.id = id; if (first != null) s.append(new Option(first, ''));
+    [...new Set(DIMS.map(d => d.g))].forEach(g => { const og = document.createElement('optgroup'); og.label = g; DIMS.filter(d => d.g === g && !(skip && skip(d))).forEach(d => og.append(new Option(d.name, d.id))); s.append(og); });
+    s.value = cur || ''; return s;
+  };
+  /* 1. しぼりこみの条件 */
+  w.append(el('h4', '', '1. しぼりこみの条件'), el('p', 'cs', '上の魚種・季節に加えて、さらにしぼりこめます。同じ項目の中で2つ以上選ぶと「どれか」、項目どうしは「かつ」になります。'));
+  Object.keys(cus.f).forEach(id => {
+    const d = dimOf(id); if (!d) return; const b = el('div', 'cub'), h = el('div', 'cubh');
+    const x = el('button', '', '外す'); x.type = 'button'; x.dataset.cdel = id; x.setAttribute('aria-label', `${d.name}の条件を外す`);
+    h.append(el('b', '', d.name), x);
+    const ch = el('div', 'chips' + (id === 'hour' ? ' h24' : '')); ch.setAttribute('role', 'group'); ch.setAttribute('aria-label', d.name);
+    const ks = dimKeys(d, base); cus.f[id].forEach(k => { if (!ks.includes(k)) ks.push(k); });
+    if (!ks.length) ch.append(el('span', 'cs', 'まだ記録がありません'));
+    ks.slice(0, 40).forEach(k => { const c = el('button', '', k); c.type = 'button'; c.dataset.ck = id; c.dataset.cv = k; c.setAttribute('aria-pressed', String(cus.f[id].includes(k))); ch.append(c); });
+    b.append(h, ch); w.append(b);
+  });
+  const ad = sel('cuAdd', '＋ 条件を足す（項目を選ぶ）', '', d => d.id in cus.f); ad.setAttribute('aria-label', '条件を足す'); w.append(ad);
+  /* 2. 横軸 3. 色分け 4. グラフの形 */
+  const xs = sel('cuX', null, cus.x); xs.setAttribute('aria-label', '横軸'); w.append(el('h4', '', '2. 何で比べるか（グラフの軸）'), xs);
+  const cc = sel('cuC', 'なし（色分けしない）', cus.c, d => d.id === cus.x); cc.setAttribute('aria-label', '色分け'); w.append(el('h4', '', '3. 色分け（なくてもよい）'), cc);
+  if (cus.c === cus.x) cus.c = '';
+  const sh = el('div', 'seg2'); sh.setAttribute('role', 'group'); sh.setAttribute('aria-label', 'グラフの形');
+  [['bar', '棒グラフ'], ['heat', 'ヒートマップ'], ['table', '表']].forEach(([v, n]) => { const b = el('button', '', n); b.type = 'button'; b.dataset.shape = v; if (v === 'heat' && !cus.c) b.disabled = true; b.setAttribute('aria-pressed', String(cus.shape === v && !b.disabled)); sh.append(b); });
+  if (cus.shape === 'heat' && !cus.c) sh.firstChild.setAttribute('aria-pressed', 'true');
+  w.append(el('h4', '', '4. グラフの形'), sh);
+  if (!cus.c) w.append(el('p', 'cs', 'ヒートマップは、3. の色分けを選ぶと使えます'));
+  /* 結果 */
+  const R = cusCalc(base), u = R.rate ? '匹/時' : '匹';
+  const cu = el('div', 'cuc');
+  const what = [an.season !== 'all' && SEASON_NAME[an.season], an.fish, ...R.conds.map(([d, ks]) => ks.join('・'))].filter(Boolean).join(' かつ ');
+  cu.append(document.createTextNode(`${what ? what + ' の' : 'すべての'}記録：`), el('b', '', `${R.rs.length}件`), document.createTextNode(`（${R.totN}匹）`));
+  if (R.rs.length && R.rs.length < 5) cu.append(el('span', 'few', '記録が少ないので、たまたまの結果かもしれません。参考程度に見てください'));
+  if (an.mode === 'r' && !R.canRate) cu.append(el('span', 'few', '天気・道具・魚・場所の項目は、釣れたときにしか分からないため「1時間あたり」にできません。釣れた数で出しています'));
+  else if (R.rate) cu.append(el('small', '', '　釣りをしていた時間で割った数（釣行の記録がある釣果だけ。釣りの時間が30分未満の所は「—」）'));
+  if (R.noX) cu.append(el('small', '', `　「${R.X.name}」が分からない記録 ${R.noX}件は、グラフに入れていません`));
+  w.append(cu);
+  const out = el('section', 'ch'), title = `${R.X.name}ごと${R.C ? `（${R.C.name}で色分け）` : ''}`;
+  out.append(el('h4', '', title));
+  if (!R.rs.length) out.append(el('p', 'wait', '条件に合う記録がありません。条件を減らしてみてください。'));
+  else {
+    const tbl = () => {
+      const tb = el('table'), hr = el('tr'); [R.X.name, ...(R.C ? R.cs : [R.rate ? '1時間あたり' : '匹数']), ...(R.C && !R.rate ? ['合計'] : [])].forEach(h => hr.append(el('th', '', h))); tb.append(hr);
+      R.xs.forEach(xk => { const row = el('tr'), vs = R.cs.map(ck => R.get(xk, ck)); [xk, ...vs.map(d => fmtN(d.v)), ...(R.C && !R.rate ? [fmtN(vs.reduce((s, d) => s + d.n, 0))] : [])].forEach(c => row.append(el('td', '', c))); tb.append(row); });
+      const wrap = el('div', 'cutb'); wrap.append(tb); return wrap;
+    };
+    const legend = () => { const lg = el('div', 'cleg'); R.cs.forEach((ck, i) => { const s = el('span'), sw = el('i'); sw.style.background = ck === 'その他' ? CUSO : CUSC[i]; s.append(sw, document.createTextNode(ck)); lg.append(s); }); return lg; };
+    const colOf = ck => ck === 'その他' ? CUSO : CUSC[R.cs.indexOf(ck)];
+    const shape = cus.shape === 'heat' && !R.C ? 'bar' : cus.shape;
+    if (shape === 'table') out.append(tbl());
+    else if (shape === 'heat') {
+      const all = R.xs.flatMap(xk => R.cs.map(ck => R.get(xk, ck))), mx = Math.max(0, ...all.map(d => d.v || 0)), b = best(all);
+      const hm = el('div', 'chm'); hm.style.gridTemplateColumns = `minmax(4.5em,auto) repeat(${R.cs.length},minmax(0,1fr))`;
+      hm.append(el('span')); R.cs.forEach(ck => hm.append(el('span', 'ct', ck)));
+      R.xs.forEach(xk => { hm.append(el('span', 'rl', xk)); R.cs.forEach(ck => { const d = R.get(xk, ck), c = el('span', 'cell');
+        if (d.v) c.style.background = `color-mix(in srgb, var(--sea) ${Math.round(15 + 85 * d.v / mx)}%, var(--card))`;
+        if (b && d.k === b.k && d.c === b.c) c.style.outline = '2px solid var(--acc)';
+        c.dataset.tip = `${xk}・${ck}：${d.v == null ? '時間が短いため出していません' : fmtN(d.v) + u}`; hm.append(c); }); });
+      const key = el('div', 'hmk'); key.append(el('em', '', '少ない'));
+      [15, 50, 100].forEach(p => { const k = el('span'); k.style.background = `color-mix(in srgb, var(--sea) ${p}%, var(--card))`; key.append(k); });
+      key.append(el('em', '', '多い（朱色の枠がいちばん多い所）'));
+      out.append(hm, key);
+    } else if (!R.C) out.append(hbars(R.xs.map(xk => R.get(xk, '')), u));
+    else if (!R.rate) {
+      /* 積み上げ：1本の棒を色分けの項目で分ける */
+      out.append(legend());
+      const rows = R.xs.map(xk => R.cs.map(ck => R.get(xk, ck))), mx = Math.max(0, ...rows.map(r => r.reduce((s, d) => s + d.n, 0))), g = el('div', 'hb');
+      R.xs.forEach((xk, i) => { const t = el('div', 't st'), sum = rows[i].reduce((s, d) => s + d.n, 0);
+        rows[i].forEach(d => { if (!d.n) return; const seg = el('i'); seg.style.width = `${d.n / mx * 100}%`; seg.style.background = colOf(d.c); seg.dataset.tip = `${xk}・${d.c}：${fmtN(d.n)}匹`; t.append(seg); });
+        g.append(el('span', 'l', xk), t, el('span', 'n', `${fmtN(sum)}匹`)); });
+      out.append(g);
+    } else {
+      /* 1時間あたり＋色分け：横軸ごとに色分けの棒を並べる */
+      out.append(legend());
+      const all = R.xs.flatMap(xk => R.cs.map(ck => R.get(xk, ck))), mx = Math.max(0, ...all.map(d => d.v || 0)), g = el('div', 'hb');
+      R.xs.forEach(xk => { g.append(el('span', 'gs', xk)); R.cs.forEach(ck => { const d = R.get(xk, ck), t = el('div', 't'), i = el('i');
+        i.style.width = d.v ? `${Math.max(1, d.v / mx * 100)}%` : '0'; i.style.background = colOf(ck); t.dataset.tip = `${xk}・${ck}：${d.v == null ? '時間が短いため出していません' : fmtN(d.v) + u}`; t.append(i);
+        g.append(el('span', 'l', ck), t, el('span', 'n', `${fmtN(d.v)}${u}`)); }); });
+      out.append(g);
+    }
+    if (shape !== 'table') { const d = el('details'); d.append(el('summary', '', '表で見る'), tbl()); out.append(d); }
+  }
+  w.append(out);
+  /* 保存 */
+  w.append(el('h4', '', 'この組み合わせを保存'));
+  const sr = el('div', 'csr'), ni = el('input'); ni.id = 'cuName'; ni.maxLength = 20; ni.placeholder = '名前（例：秋の大潮・朝マズメ）'; ni.setAttribute('aria-label', '保存する名前');
+  const sb = el('button', '', '保存'); sb.type = 'button'; sb.dataset.csave = ''; sr.append(ni, sb); w.append(sr);
+  const sv = cusSaved();
+  if (sv.length) { const l = el('div', 'csv'); sv.forEach((x, i) => { const s = el('span'), a = el('button', '', x.name), z = el('button', '', '×'); a.type = z.type = 'button'; a.dataset.cload = i; z.dataset.csdel = i; z.setAttribute('aria-label', `「${x.name}」を消す`); s.append(a, z); l.append(s); }); w.append(el('p', 'cs', '押すと、保存した条件を呼び出します'), l); }
+  box.append(w);
+}
+
 function openAn() {
   const sel = $('anFish'), freq = {};
   recs.forEach(r => { if (r.fish) freq[r.fish] = (freq[r.fish] || 0) + (r.count || 1); });
@@ -2967,6 +3172,7 @@ function openAn() {
 const drawSegs = () => {
   $('anSeason').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === an.season)));
   $('anMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === an.mode)));
+  $('anView').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === an.view)));
 };
 $('openAn').addEventListener('click', openAn);
 $('anClose').addEventListener('click', () => { $('anPage').classList.remove('on'); hideTip(); });
@@ -2974,6 +3180,30 @@ $('anPage').addEventListener('click', e => { if (e.target.id === 'anPage') { $('
 $('anFish').addEventListener('change', () => { an.fish = $('anFish').value; drawAn(); });
 $('anSeason').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { an.season = b.dataset.v; drawSegs(); drawAn(); } });
 $('anMode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { an.mode = b.dataset.v; drawSegs(); drawAn(); } });
+$('anView').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { an.view = b.dataset.v; drawSegs(); drawAn(); $('anPanel').scrollTop = 0; } });
+$('anBody').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !b.closest('.cus')) return; const d = b.dataset;
+  if (d.ck) { const a = cus.f[d.ck] || (cus.f[d.ck] = []), i = a.indexOf(d.cv); i < 0 ? a.push(d.cv) : a.splice(i, 1); }
+  else if (d.cdel) delete cus.f[d.cdel];
+  else if (d.shape) { if (b.disabled) return; cus.shape = d.shape; }
+  else if ('csave' in d) {
+    const name = $('cuName').value.trim().slice(0, 20); if (!name) { toast('名前を入れてください'); $('cuName').focus(); return; }
+    const sv = cusSaved().filter(x => x.name !== name); sv.unshift({name, ...JSON.parse(JSON.stringify(cus))});
+    try { localStorage.setItem('fishAnSaved', JSON.stringify(sv.slice(0, 20))); toast(`「${name}」を保存しました`); } catch (_) { toast('保存できませんでした'); }
+  }
+  else if (d.cload) { const x = cusSaved()[+d.cload]; if (!x) return; cus = {f: x.f || {}, x: x.x || 'hour', c: x.c || '', shape: x.shape || 'bar'}; toast(`「${x.name}」を呼び出しました`); }
+  else if (d.csdel) { const sv = cusSaved(), x = sv[+d.csdel]; if (!x || !confirm(`保存した「${x.name}」を消しますか？`)) return; sv.splice(+d.csdel, 1); try { localStorage.setItem('fishAnSaved', JSON.stringify(sv)); } catch (_) {} }
+  else return;
+  cusKeep(); drawAn();
+});
+$('anBody').addEventListener('change', e => {
+  const s = e.target; if (!s.closest || !s.closest('.cus')) return;
+  if (s.id === 'cuAdd') { if (s.value && !cus.f[s.value]) cus.f[s.value] = []; }
+  else if (s.id === 'cuX') cus.x = s.value;
+  else if (s.id === 'cuC') cus.c = s.value;
+  else return;
+  cusKeep(); drawAn();
+});
 
 /* グラフの棒やマスを触ると、数字が出る */
 const hideTip = () => $('tip').classList.remove('on');
