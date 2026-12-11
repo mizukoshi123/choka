@@ -74,7 +74,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <section class="card sess"><div class="t" id="sessText">釣りをしていません</div><button class="btn" id="sessBtn">釣りを開始</button></section>
 <div class="count" id="count">今日の釣果：0匹</div>
 <style>.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.mbtn{border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:16px;min-height:52px}</style>
-<nav class="menu" aria-label="メニュー"><button class="mbtn" id="openCat">釣果一覧</button><button class="mbtn" id="openRecs">記録の一覧</button><button class="mbtn" id="openPlan">釣り予定</button><button class="mbtn" id="openAn">分析</button><button class="mbtn" id="openLures">ルアー・エサ</button><button class="mbtn" id="openBk">バックアップ</button><button class="mbtn" id="openShare">友達に教える</button></nav>
+<nav class="menu" aria-label="メニュー"><button class="mbtn" id="openCat">釣果一覧</button><button class="mbtn" id="openRecs">記録の一覧</button><button class="mbtn" id="openPlan">釣り予定</button><button class="mbtn" id="openAn">分析</button><button class="mbtn" id="openLures">ルアー・エサ</button><button class="mbtn" id="openBk">バックアップ</button><button class="mbtn" id="openShare">友達に教える</button><button class="mbtn" id="openBoard">掲示板</button></nav>
 <style>
 .qrbox{display:flex;justify-content:center;margin:6px 0 12px}.qrbox canvas{width:240px;height:240px;border-radius:12px;background:#fff;image-rendering:pixelated}
 .qurl{padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px;word-break:break-all;text-align:center;user-select:all;-webkit-user-select:all}
@@ -247,6 +247,23 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <li>ホーム画面のアイコンから開き、位置情報は「許可」</li>
   </ol>
   <p style="font-size:13px;color:var(--mute)">記録はそれぞれのスマホの中にだけ保存されます。友達の記録とまざることはありません。</p>
+</div></div>
+
+<style>
+.bd h4{margin:18px 0 6px;font-size:16px}.bd p{margin:0 0 8px}.bd .note{font-size:13px;color:var(--mute)}
+.bd .card2{padding:12px;border-radius:14px;background:var(--bg);margin-top:10px}
+.bd label{display:block;font-size:14px;color:var(--mute);font-weight:700;margin:12px 0 6px}
+.bd .code{font-size:34px;font-weight:700;letter-spacing:.12em;text-align:center;padding:8px 0;color:var(--ink)}
+.bd .cin{text-transform:uppercase;letter-spacing:.15em;font-size:22px;text-align:center}
+.bd .mem{display:grid;gap:6px;margin:0;padding:0;list-style:none}.bd .mem li{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:16px}
+.bd .mem small{font-size:12px;color:var(--sea);font-weight:700;border:1px solid var(--sea);border-radius:99px;padding:1px 8px}
+.bd .sbtn.sub{background:none;color:var(--sea);border:2px solid var(--sea)}.bd .sbtn.warn{background:none;color:#c23d17;border:2px solid var(--line)}.bd .sbtn:disabled{opacity:.5}
+.bd .err{color:#c23d17;font-weight:700}.bd .soon{padding:12px;border-radius:12px;border:2px dashed var(--line);color:var(--mute);font-size:14px;margin-top:10px}
+.bd .or{text-align:center;color:var(--mute);font-size:13px;margin:18px 0 0}
+</style>
+<div class="sheet lpage bd" id="bdPage"><div class="panel" id="bdPanel" role="dialog" aria-modal="true" aria-labelledby="bdT">
+  <div class="ph"><h3 id="bdT">掲示板</h3><button class="close" id="bdClose">閉じる</button></div>
+  <div id="bdBody"></div>
 </div></div>
 
 <div class="sheet lpage bk" id="bkPage"><div class="panel" role="dialog" aria-modal="true" aria-labelledby="bkT">
@@ -1896,8 +1913,177 @@ $('qSend').addEventListener('click', async () => {
   catch (e) { if (e.name !== 'AbortError') toast('送る画面を開けませんでした'); }
 });
 
+/* ===== 掲示板（友達と共有）：Firebase（ファイアベース）につなぐ =====
+   ・合い言葉（招待コード）を知っている人だけが参加できる。ログインはなし（匿名ログイン）
+   ・使うときだけ Google の配信元から Firebase の部品を読み込む（記録の機能には影響しない）
+   ・下の設定の値は公開してよいもの。守りは Firestore の「ルール」で固める（firestore.rules） */
+const FB_V = '13.5.0';
+const FB_CFG = {apiKey: 'AIzaSyDiHelfTPFzYMDl7IVcTUiAF9yM1-LCIl8', authDomain: 'choka-f84fa.firebaseapp.com', projectId: 'choka-f84fa',
+  storageBucket: 'choka-f84fa.firebasestorage.app', messagingSenderId: '896987855107', appId: '1:896987855107:web:2ae22f11622cdee9811136'};
+let fbp = null;
+function fb() {
+  return fbp ??= (async () => {
+    const base = `https://www.gstatic.com/firebasejs/${FB_V}/`;
+    const [A, U, F] = await Promise.all(['firebase-app', 'firebase-auth', 'firebase-firestore'].map(n => import(base + n + '.js')));
+    const app = A.initializeApp(FB_CFG), auth = U.getAuth(app), db = F.getFirestore(app);
+    await auth.authStateReady();
+    if (!auth.currentUser) await U.signInAnonymously(auth);
+    return {F, auth, db, uid: auth.currentUser.uid};
+  })().catch(e => { fbp = null; throw e; });
+}
+/* この端末の掲示板の控え：{bid（掲示板の番号）, nick（ニックネーム）} */
+let bd = load('fishBoard', {bid: null, nick: ''});
+const saveBd = () => { try { localStorage.setItem('fishBoard', JSON.stringify(bd)); } catch (e) {} };
+/* 招待のリンクで受け取ったコード（参加するまでの一時置き） */
+let joinPend = load('fishJoin', '');
+const setJoin = c => { joinPend = c; try { c ? localStorage.setItem('fishJoin', JSON.stringify(c)) : localStorage.removeItem('fishJoin'); } catch (e) {} };
+/* 招待コード：まぎらわしい文字（0とO、1とIなど）を使わない6文字。見せるときは「ABC-DEF」 */
+const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(v => CODE_CH[v % 32]).join('');
+const showCode = c => c ? `${c.slice(0, 3)}-${c.slice(3)}` : '';
+const joinUrl = c => `${APP_URL}?join=${c}`;
+/* 招待のリンク（…?join=コード）から開いたときは、コードを覚えておく */
+{ const j = new URLSearchParams(location.search).get('join'); if (j) { setJoin(j.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)); try { history.replaceState(null, '', location.pathname); } catch (e) {} } }
+
+const bdView = {state: 'load', board: null, members: [], err: ''};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
+const fbErr = e => /permission|insufficient/i.test(e && (e.code || e.message)) ? '許可されていない操作です（掲示板のルールを確かめてください）'
+  : /network|unavailable|offline|Failed to fetch|import/i.test(e && (e.code || e.message || String(e))) ? '電波のある所でもう一度ためしてください' : `うまくいきませんでした（${(e && (e.code || e.message)) || e}）`;
+
+async function openBoard() {
+  $('bdPage').classList.add('on'); $('bdPanel').scrollTop = 0;
+  if (navigator.onLine === false) { bdView.state = 'off'; return drawBoard(); }
+  bdView.state = 'load'; drawBoard();
+  try {
+    const {F, db, uid} = await fb();
+    if (bd.bid) {
+      /* 外された・端末が変わったなどで参加していないときは、読む許可がないので「参加していない」とみなす */
+      const me = await F.getDoc(F.doc(db, 'boards', bd.bid, 'members', uid)).catch(e => { if (/permission/i.test(e.code || e.message)) return null; throw e; });
+      if (!me || !me.exists()) { bd.bid = null; saveBd(); }
+      else { if (me.data().nick) bd.nick = me.data().nick; saveBd(); }
+    }
+    if (bd.bid) await loadBoard(); else bdView.state = 'join';
+  } catch (e) { bdView.state = 'err'; bdView.err = fbErr(e); }
+  drawBoard();
+}
+async function loadBoard() {
+  const {F, db, uid} = await fb();
+  const b = await F.getDoc(F.doc(db, 'boards', bd.bid));
+  const ms = await F.getDocs(F.collection(db, 'boards', bd.bid, 'members'));
+  bdView.board = {id: b.id, ...b.data()}; bdView.uid = uid;
+  bdView.members = ms.docs.map(d => ({uid: d.id, ...d.data()})).sort((a, b) => (a.joined?.seconds || 0) - (b.joined?.seconds || 0));
+  bdView.state = 'in';
+}
+function drawBoard() {
+  const box = $('bdBody'), v = bdView;
+  $('bdT').textContent = v.state === 'in' && v.board ? `掲示板：${v.board.name}` : '掲示板';
+  if (v.state === 'load') { box.innerHTML = '<p class="note">つないでいます…</p>'; return; }
+  if (v.state === 'off' || v.state === 'err') {
+    box.innerHTML = `<p class="err">${v.state === 'off' ? '圏外のため掲示板を開けません。' : esc(v.err)}</p><p class="note">記録はこれまでどおりiPhoneの中に保存できます。</p><button class="sbtn" data-act="retry">もう一度つなぐ</button>`;
+    return;
+  }
+  if (v.state === 'join') {
+    const pend = joinPend;
+    box.innerHTML = `<p>掲示板は、招待コードを知っている仲間だけで使います。</p>
+      <label for="bdNick">ニックネーム（掲示板に出る名前・20文字まで）</label>
+      <input class="cq" id="bdNick" maxlength="20" autocomplete="nickname" value="${esc(bd.nick)}" placeholder="例：四日市のアジ好き">
+      <h4>招待コードで参加する</h4>
+      <input class="cq cin" id="bdCode" maxlength="7" autocomplete="off" autocapitalize="characters" inputmode="text" value="${esc(showCode(pend))}" placeholder="ABC-DEF" aria-label="招待コード">
+      <button class="sbtn" data-act="join">参加する</button>
+      <p class="or">― 仲間の中で最初の1人だけ ―</p>
+      <h4>掲示板を作る</h4>
+      <label for="bdName">掲示板の名前</label>
+      <input class="cq" id="bdName" maxlength="20" value="釣り仲間">
+      <button class="sbtn sub" data-act="create">掲示板を作って、招待コードを出す</button>`;
+    return;
+  }
+  /* 参加しているとき */
+  const b = v.board, owner = b.owner === v.uid;
+  box.innerHTML = `<div class="soon">投稿・コメント・リアクションは、次の版で使えるようになります。</div>
+    <h4>招待コード</h4>
+    <div class="card2"><div class="code num">${esc(showCode(b.code))}</div>
+      <div class="qrbox"><canvas id="bdQr" width="200" height="200" role="img" aria-label="招待のQRコード"></canvas></div>
+      <p class="note">友達のスマホのカメラでQRコードを読むと、アプリが開いて招待コードが入った状態になります。</p>
+      <button class="sbtn" data-act="copy">招待コードとアドレスをコピー</button>
+      ${navigator.share ? '<button class="sbtn sub" data-act="send">LINEなどで送る</button>' : ''}
+      ${owner ? '<button class="sbtn sub" data-act="recode">招待コードを作り直す</button><p class="note">作り直すと、古いコードでは参加できなくなります（参加済みの人はそのまま）。</p>' : ''}
+    </div>
+    <h4>参加している人（${v.members.length}人）</h4>
+    <ul class="mem">${v.members.map(m => `<li>${esc(m.nick)}${m.uid === b.owner ? ' <small>作った人</small>' : ''}${m.uid === v.uid ? ' <small>自分</small>' : ''}</li>`).join('')}</ul>
+    <h4>自分のニックネーム</h4>
+    <input class="cq" id="bdNick" maxlength="20" value="${esc(bd.nick)}" aria-label="ニックネーム">
+    <button class="sbtn sub" data-act="nick">ニックネームを変える</button>
+    ${owner ? '<p class="note" style="margin-top:14px">掲示板を作った人は抜けられません（招待コードを作り直せる人がいなくなるため）。</p>' : '<button class="sbtn warn" data-act="leave">掲示板を抜ける</button>'}`;
+  try { drawQR($('bdQr'), joinUrl(b.code)); } catch (e) {}
+}
+const nickVal = () => ($('bdNick') ? $('bdNick').value : '').trim();
+async function bdAct(act, btn) {
+  const {F, db, uid} = await fb();
+  if (act === 'join') {
+    const nick = nickVal(), code = ($('bdCode').value || '').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!nick) return toast('ニックネームを入れてください');
+    if (code.length !== 6) return toast('招待コードは6文字です（例：ABC-DEF）');
+    const c = await F.getDoc(F.doc(db, 'codes', code));
+    if (!c.exists()) return toast('この招待コードの掲示板が見つかりません。コードを確かめてください');
+    const bid = c.data().bid, mref = F.doc(db, 'boards', bid, 'members', uid);
+    const me = await F.getDoc(mref).catch(() => null);
+    if (!(me && me.exists())) await F.setDoc(mref, {nick, joined: F.serverTimestamp(), code});
+    bd = {bid, nick}; saveBd(); setJoin('');
+    await loadBoard(); drawBoard(); toast('掲示板に参加しました');
+  } else if (act === 'create') {
+    const nick = nickVal(), name = ($('bdName').value || '').trim() || '釣り仲間';
+    if (!nick) return toast('ニックネームを入れてください');
+    for (let i = 0; ; i++) {
+      const code = newCode(), bref = F.doc(F.collection(db, 'boards')), wb = F.writeBatch(db);
+      wb.set(bref, {name, owner: uid, code, created: F.serverTimestamp()});
+      wb.set(F.doc(db, 'codes', code), {bid: bref.id});
+      wb.set(F.doc(db, 'boards', bref.id, 'members', uid), {nick, joined: F.serverTimestamp(), code});
+      try { await wb.commit(); bd = {bid: bref.id, nick}; saveBd(); break; }
+      catch (e) { if (i >= 2) throw e; }   /* 招待コードがたまたま重なったときは作り直す */
+    }
+    await loadBoard(); drawBoard(); toast('掲示板を作りました。招待コードを友達に送ってください');
+  } else if (act === 'recode') {
+    if (!confirm('招待コードを作り直しますか？\n古いコードでは参加できなくなります。')) return;
+    const old = bdView.board.code, code = newCode(), wb = F.writeBatch(db);
+    wb.update(F.doc(db, 'boards', bd.bid), {code});
+    wb.set(F.doc(db, 'codes', code), {bid: bd.bid});
+    wb.delete(F.doc(db, 'codes', old));
+    await wb.commit(); await loadBoard(); drawBoard(); toast(`新しい招待コード：${showCode(code)}`);
+  } else if (act === 'nick') {
+    const nick = nickVal(); if (!nick) return toast('ニックネームを入れてください');
+    await F.updateDoc(F.doc(db, 'boards', bd.bid, 'members', uid), {nick});
+    bd.nick = nick; saveBd(); await loadBoard(); drawBoard(); toast('ニックネームを変えました');
+  } else if (act === 'leave') {
+    if (!confirm('掲示板を抜けますか？\nもう一度入るには招待コードが必要です。')) return;
+    await F.deleteDoc(F.doc(db, 'boards', bd.bid, 'members', uid));
+    bd.bid = null; saveBd(); bdView.state = 'join'; drawBoard(); toast('掲示板を抜けました');
+  } else if (act === 'copy') {
+    const txt = `釣果記録の掲示板に参加してね\n招待コード：${showCode(bdView.board.code)}\n${joinUrl(bdView.board.code)}`;
+    let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+    toast(ok ? 'コピーしました。LINEなどに貼り付けられます' : `コピーできませんでした。招待コード：${showCode(bdView.board.code)}`);
+  } else if (act === 'send') {
+    try { await navigator.share({title: '釣果記録の掲示板', text: `釣果記録の掲示板に参加してね\n招待コード：${showCode(bdView.board.code)}`, url: joinUrl(bdView.board.code)}); }
+    catch (e) { if (e.name !== 'AbortError') toast('送る画面を開けませんでした'); }
+  }
+}
+$('bdBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'retry') return openBoard();
+  if (b.disabled) return;
+  b.disabled = true;
+  try { await bdAct(b.dataset.act, b); } catch (err) { toast(fbErr(err)); }
+  b.disabled = false;
+});
+$('bdBody').addEventListener('input', e => { if (e.target.id === 'bdCode') { const c = e.target.value.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); const s = showCode(c).replace(/-$/, ''); if (e.target.value !== s) e.target.value = s; } });
+$('openBoard').addEventListener('click', openBoard);
+$('bdClose').addEventListener('click', () => $('bdPage').classList.remove('on'));
+$('bdPage').addEventListener('click', e => { if (e.target.id === 'bdPage') $('bdPage').classList.remove('on'); });
+/* 招待のリンクから開いたときは、掲示板をすぐ開く */
+if (joinPend && !bd.bid) setTimeout(openBoard, 600);
+
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  if ($('bdPage').classList.contains('on')) return $('bdPage').classList.remove('on');
   if ($('sharePage').classList.contains('on')) return $('sharePage').classList.remove('on');
   if ($('stnPick').classList.contains('on')) return $('stnPick').classList.remove('on');
   if ($('planPage').classList.contains('on') && !$('viewer').classList.contains('on')) return $('planPage').classList.remove('on');
