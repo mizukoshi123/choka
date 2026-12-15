@@ -48,7 +48,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </section>
 
 <style>.hero{padding:18px 18px 10px}.clock{font-size:clamp(56px,18vw,84px);font-weight:600;line-height:1}.tideNow{display:flex;gap:8px;align-items:baseline;margin-top:8px;flex-wrap:wrap}.tideNow b{font-size:46px;font-weight:600;line-height:1}.tideNow .dir{font-size:15px}.dir{font-size:14px;padding:2px 10px;border-radius:99px;background:var(--seaT);color:var(--sea);font-weight:700}.fig{position:relative;height:300px;margin:6px -18px 0;display:flex}.fig .tax{position:absolute;left:0;top:0;z-index:2;pointer-events:none}.tsc{flex:1;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tsc::-webkit-scrollbar{display:none}
-#fig .tsc{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}.tsc svg{display:block}.tnow{position:absolute;right:4px;top:30px;min-height:36px;border-radius:99px;border:2px solid var(--acc);background:var(--card);color:var(--acc);font-weight:700;font-size:14px;padding:0 12px}.tnow[hidden]{display:none}.tday{position:absolute;left:8px;top:0;padding:2px 8px;border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700;box-shadow:0 0 0 1px var(--line);pointer-events:none}.tday.today{background:var(--sea);color:var(--card);box-shadow:none}.thint{font-size:12px;color:var(--mute);margin:-2px 0 4px}
+#fig .tsc{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}.tsc svg{display:block}.tnow{position:absolute;right:4px;bottom:34px;min-height:36px;border-radius:99px;border:2px solid var(--acc);background:var(--card);color:var(--acc);font-weight:700;font-size:14px;padding:0 12px}.tnow[hidden]{display:none}.tday{position:absolute;left:8px;top:0;padding:2px 8px;border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700;box-shadow:0 0 0 1px var(--line);pointer-events:none}.tday.today{background:var(--sea);color:var(--card);box-shadow:none}.tcur{position:absolute;left:50%;top:30px;bottom:28px;width:2px;margin-left:-1px;background:var(--acc);pointer-events:none;z-index:1}.tdot{position:absolute;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--card);pointer-events:none;z-index:1}.tlab{position:absolute;left:50%;top:26px;transform:translateX(-50%);padding:3px 10px;border-radius:99px;background:var(--acc);color:#fff;font-size:15px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:3}.tlab small{font-size:12px;font-weight:700;margin-left:4px;opacity:.9}.thint{font-size:12px;color:var(--mute);margin:-2px 0 4px}
 .clockRow{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}.mrow b{white-space:nowrap}.side{display:grid;justify-items:end;gap:2px;text-align:right}.wd{font-size:20px;font-weight:700}.mrow{display:flex;align-items:center;gap:8px}.mrow b{font-size:32px;font-weight:700;color:var(--sea);line-height:1.1}.side .s{font-size:12px;color:var(--mute)}.next{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:13px;color:var(--mute);padding:4px 0 6px}.next span{display:flex;flex-direction:column}.next b{font-size:17px}.next b{color:var(--ink);font-weight:600;white-space:nowrap}</style>
 <section class="card hero" aria-label="時刻と潮位">
   <div class="htop"><div class="hdate" id="date"></div><button class="gear" id="openSet" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>設定</button></div>
@@ -593,7 +593,7 @@ function setHome(p) {
   home = {c: n.c, d: n.d, lat: +p.lat.toFixed(4), lon: +p.lon.toFixed(4), at: Date.now()};
   try { localStorage.setItem('fishStn', JSON.stringify(home)); } catch (e) {}
   $('spot').textContent = stnName(home.c);
-  if (changed) { tideScroll = null; drawTide(); tick(); }
+  if (changed) { tideCur = null; drawTide(); tick(); }
   drawSrc();
   return changed;
 }
@@ -814,59 +814,68 @@ function drawMoon() {
 }
 
 /* 潮のグラフ：昨日から1週間先までを横に並べ、指で左右にスクロールして見る。1画面＝1日分 */
-let tideScroll = null;   /* スクロール位置（描き直しても同じ所を見られるように覚えておく） */
+let tideCur = null;   /* 指で動かしたときに真ん中の線が指している時刻（描き直しても同じ所を見られるように覚えておく） */
 function drawTide() {
   const s = $('fig'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
   /* グラフはカードの左右の端いっぱい。潮位の数字は左端に重ねて出す */
-  const L = 34, R = 8, T = 34, B = 28, ih = H - T - B, dayW = W - R, real = realTide();
+  const L = 34, R = 8, T = 34, B = 28, ih = H - T - B, dayW = W - R, real = realTide(), P = W / 2;   /* P：どの時刻でも真ん中に来られるよう、左右に半画面ずつ余白 */
   const m0 = midnight();
   const dayAt = k => { const d = new Date(m0); d.setDate(d.getDate() + k); return d; };
   /* 潮位表のある日だけ（サンプルのときは今日だけ） */
   let k0 = 0, k1 = 1;
   if (real) { while (k0 > -1 && tideDays.has(`${home.c}|${dkey(dayAt(k0 - 1))}`)) k0--; while (k1 < 8 && tideDays.has(`${home.c}|${dkey(dayAt(k1))}`)) k1++; }
-  const t0 = dayAt(k0).getTime(), t1 = dayAt(k1).getTime(), days = k1 - k0, SW = days * dayW + 12;
+  const t0 = dayAt(k0).getTime(), t1 = dayAt(k1).getTime(), days = k1 - k0, SW = days * dayW + 2 * P;
   const src = tideSrc(home.c), val = src.val;
   const vs = []; for (let t = t0; t <= t1; t += 9e5) { const v = val(t); if (v != null) vs.push(v); }
   /* 上下に余白：満潮の文字は曲線の上、干潮の文字は曲線の下に入るように、高さの幅の2割ずつ空ける */
   const vmin = Math.min(...vs), vmax = Math.max(...vs), pad = Math.max(20, (vmax - vmin) * 0.2), lo = vmin - pad, hi = vmax + pad;
-  const X = t => 6 + (t - t0) / 864e5 * dayW, Y = v => T + (1 - (v - lo) / (hi - lo)) * ih;
+  const X = t => P + (t - t0) / 864e5 * dayW, Y = v => T + (1 - (v - lo) / (hi - lo)) * ih;
   const lay = tideLayers({src, t0, t1, X, Y, T, ih, pos: home.lat != null ? home : stnPos(home.c)});
   const now = Date.now(), nv = val(now);
   let g = '';
   for (let k = 0; k < days; k++) {   /* 日ごとの区切り・日付・時刻の目盛り */
     const d = dayAt(k0 + k), x0 = X(d.getTime()), name = k0 + k === 0 ? '今日' : k0 + k === -1 ? '昨日' : k0 + k === 1 ? '明日' : '';
-    g += `<text x="${x0 + 6}" y="17" font-size="14" font-weight="700" fill="var(--mute)">${d.getMonth() + 1}/${d.getDate()}（${WEEK[d.getDay()]}）${name}</text>`;
+    g += `<text class="dlab" data-k="${k}" x="${x0 + 6}" y="17" font-size="14" font-weight="700" fill="var(--mute)">${d.getMonth() + 1}/${d.getDate()}（${WEEK[d.getDay()]}）${name}</text>`;
     g += `<line x1="${x0}" x2="${x0}" y1="${T - 8}" y2="${T + ih}" stroke="var(--mute)" stroke-opacity=".5"/>`;
     [6, 12, 18].forEach(h => { const x = x0 + h / 24 * dayW; g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${T + ih}" stroke="var(--line)"/><text x="${x}" y="${H - 7}" text-anchor="middle" font-size="14" fill="var(--mute)">${h}時</text>`; });
     g += `<text x="${x0 + 3}" y="${H - 7}" font-size="14" fill="var(--mute)">0時</text>`;
   }
   const ex = lay.evs.map(e => { const x = X(e.t), y = Y(e.v);
-    return `<circle cx="${x}" cy="${y}" r="4" fill="var(--ink)"/><text x="${Math.min(Math.max(x, 24), SW - 24)}" y="${e.hi ? y - 9 : y + 19}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--mute)">${e.hi ? '満' : '干'} ${hm(new Date(e.t))}</text>`; }).join('');
-  const nowMark = nv == null ? '' : `<line x1="${X(now)}" x2="${X(now)}" y1="${T - 6}" y2="${T + ih}" stroke="var(--acc)" stroke-width="2"/><circle cx="${X(now)}" cy="${Y(nv)}" r="6" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>`;
-  const home0 = Math.max(0, X(now) - dayW * 0.35);   /* 「今」が左から3分の1あたりに来る位置 */
-  const keep = tideScroll != null ? home0 + tideScroll : null;   /* 指で動かしたあとは、「今」からのずれを保つ */
+    return `<circle cx="${x}" cy="${y}" r="4" fill="var(--ink)"/><text class="evl" data-x="${x}" x="${Math.min(Math.max(x, 24), SW - 24)}" y="${e.hi ? y - 9 : y + 19}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--mute)">${e.hi ? '満' : '干'} ${hm(new Date(e.t))}</text>`; }).join('');
+  /* 今の時刻の線は灰色で残す（真ん中の朱色の線を動かしても、今がどこか分かるように） */
+  const nowMark = nv == null ? '' : `<line x1="${X(now)}" x2="${X(now)}" y1="${T - 6}" y2="${T + ih}" stroke="var(--mute)" stroke-opacity=".7" stroke-width="2"/><circle cx="${X(now)}" cy="${Y(nv)}" r="5" fill="var(--mute)" stroke="var(--card)" stroke-width="2"/><text x="${X(now) + 5}" y="${T + ih - 6}" font-size="13" font-weight="700" fill="var(--mute)">今</text>`;
+  const home0 = X(now) - P;   /* 「今」が真ん中に来る位置 */
+  const keep = tideCur != null && tideCur >= t0 && tideCur <= t1 ? X(tideCur) - P : null;   /* 指で動かしたあとは、同じ時刻を指したまま */
   s.innerHTML = `<svg class="tax" viewBox="0 0 ${L} ${H}" width="${L}" height="${H}" aria-hidden="true">
       <text x="4" y="${Y(vmax) + 4}" font-size="12" font-weight="700" fill="var(--mute)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${Math.round(vmax)}cm</text>
       <text x="4" y="${Y(vmin) + 4}" font-size="12" font-weight="700" fill="var(--mute)" stroke="var(--card)" stroke-width="3" paint-order="stroke">${Math.round(vmin)}cm</text></svg>
     <div class="tsc"><svg viewBox="0 0 ${SW} ${H}" width="${SW}" height="${H}" role="img" aria-label="潮位の変化${real ? `（${days}日分。左右にスクロールできます）` : '（サンプル）'}">
       ${lay.bg}${g}${lay.body}${ex}${nowMark}</svg></div>
-    <div class="tday"></div><button class="tnow" hidden>今に戻る</button>`;
+    <div class="tday"></div><div class="tcur"></div><div class="tdot"></div><div class="tlab"></div><button class="tnow" hidden>今に戻る</button>`;
   $('thint').hidden = days < 2;
   const sc = s.querySelector('.tsc'), btn = s.querySelector('.tnow');
   sc.scrollLeft = keep ?? home0;
   let byUser = false;
   ['pointerdown', 'touchstart', 'wheel'].forEach(ev => sc.addEventListener(ev, () => { byUser = true; }, {passive: true}));
-  const tday = s.querySelector('.tday');
+  const tday = s.querySelector('.tday'), dot = s.querySelector('.tdot'), lab = s.querySelector('.tlab');
   const upd = () => {
-    if (byUser) tideScroll = sc.scrollLeft - home0;
-    btn.hidden = Math.abs(sc.scrollLeft - home0) < dayW * 0.4;
+    /* 真ん中の線が指している時刻と、その時刻の潮位 */
+    const t = Math.min(t1, Math.max(t0, t0 + sc.scrollLeft / dayW * 864e5)), v = val(t), atNow = Math.abs(sc.scrollLeft - home0) < 3;
+    if (byUser) tideCur = atNow ? null : t;
+    btn.hidden = atNow || Math.abs(sc.scrollLeft - home0) < dayW / 96;   /* 15分ぶんより近ければ「今」とみなす */
+    dot.hidden = v == null; if (v != null) dot.style.top = `${Y(v)}px`;
+    /* 「今」のときは、上の大きな潮位の数字と同じ計算にそろえる */
+    const tt = atNow ? new Date(now) : new Date(Math.round(t / 3e5) * 3e5), hn = hoursNow(), vv = atNow && v != null ? tideH(hn) : v, dir = vv == null ? '' : (atNow ? tideH(hn + 0.1) > vv : val(t + 6e5) > v) ? '上げ' : '下げ';
+    lab.innerHTML = `${atNow ? '今 ' : ''}${hm(tt)}　${vv == null ? '' : `${Math.round(vv)}cm`}<small>${dir}</small>`;
     /* 画面の真ん中に見えている日を、左上に出しておく */
-    const k = Math.min(days - 1, Math.max(0, Math.floor((sc.scrollLeft + sc.clientWidth / 2 - 6) / dayW))), d = dayAt(k0 + k), kk = k0 + k;
+    const k = Math.min(days - 1, Math.max(0, Math.floor(sc.scrollLeft / dayW))), d = dayAt(k0 + k), kk = k0 + k;
     const txt = `${d.getMonth() + 1}/${d.getDate()}（${WEEK[d.getDay()]}）${kk === 0 ? '今日' : kk === -1 ? '昨日' : kk === 1 ? '明日' : ''}`;
-    if (tday.textContent !== txt) { tday.textContent = txt; tday.classList.toggle('today', kk === 0); }
+    /* 左端の潮位の目盛り（○○cm）の下や、真ん中の線の近くに来た満潮・干潮の文字は隠す（重なって読めなくなるため。線の所の時刻と潮位は札に出る） */
+    s.querySelectorAll('.evl').forEach(e => { const dx = e.dataset.x - sc.scrollLeft, h = dx < 84 || Math.abs(dx - P) < 32; if (e._h !== h) { e._h = h; e.style.visibility = h ? 'hidden' : ''; } });
+    if (tday.textContent !== txt) { tday.textContent = txt; tday.classList.toggle('today', kk === 0); s.querySelectorAll('.dlab').forEach(e => { e.style.visibility = +e.dataset.k === k ? 'hidden' : ''; }); }   /* 左上と同じ日付は、グラフの中では出さない（重なるため） */
   };
   sc.addEventListener('scroll', upd, {passive: true}); upd();
-  btn.addEventListener('click', () => { byUser = false; tideScroll = null; sc.scrollTo({left: home0, behavior: 'smooth'}); });
+  btn.addEventListener('click', () => { byUser = false; tideCur = null; sc.scrollTo({left: home0, behavior: 'smooth'}); });
 }
 
 /* 釣行と釣果（テスト用：この端末のブラウザ内だけに保存） */
