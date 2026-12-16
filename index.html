@@ -26,7 +26,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
 .num{font-family:"Barlow","Zen Kaku Gothic New",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 140px)}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) max(6px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 140px) max(6px, env(safe-area-inset-left))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px}
 button{font:inherit;cursor:pointer;min-height:44px}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -36,7 +36,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <body>
 <div class="wrap">
 
-<style>.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:4px 10px;margin-bottom:2px}.hdate{font-size:17px;font-weight:700;color:var(--mute);white-space:nowrap}.mid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start}.hwx{display:grid;justify-items:end;text-align:right;font-size:15px;line-height:1.25;color:var(--mute);margin-top:8px;padding:8px 10px;border-radius:14px;background:var(--bg)}.hwx .l1,.hwx .l2{display:flex;align-items:center;gap:6px;color:var(--ink);white-space:nowrap}.hwx .wi{font-size:38px;line-height:1}.cmpb{flex:none;width:40px;height:40px;margin:-2px 0;padding:0;border:0;border-radius:50%;background:none;color:inherit;display:grid;place-items:center}.cmpb.on{background:var(--card);box-shadow:0 0 0 2px var(--acc)}.cmpb .nk{fill:var(--mute)}.cmpb.on .nk{fill:var(--acc)}.cmpOn{color:var(--acc);font-weight:700}.cmpb svg{width:40px;height:40px}@media (max-width:380px){.hwx .wi{font-size:33px}.cmpb,.cmpb svg{width:34px;height:34px}}.hwx .l1 b{font-size:36px;font-weight:600;line-height:1.05}.hwx .l2{margin-top:6px}.hwx .l2 b{font-size:32px;font-weight:600;line-height:1.05}.hwx .u{font-size:15px;color:var(--mute)}.hwx .wn{font-size:17px;font-weight:700;color:var(--ink)}.hwx svg{flex:none}.hwx .l3{font-size:12px;margin-top:4px}
+<style>.htop{display:flex;justify-content:space-between;align-items:flex-start;gap:4px 10px;margin-bottom:2px}.hdate{font-size:17px;font-weight:700;color:var(--mute);white-space:nowrap}.mid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start}.hwx{display:grid;justify-items:end;text-align:right;font-size:15px;line-height:1.25;color:var(--mute);margin-top:8px;padding:8px 10px;border-radius:14px;background:var(--bg)}.hwx .l1,.hwx .l2{display:flex;align-items:center;gap:6px;color:var(--ink);white-space:nowrap}.hwx .wi{font-size:38px;line-height:1}.cmpb{flex:none;width:40px;height:40px;margin:-2px 0;padding:0;border:0;border-radius:50%;background:none;color:inherit;display:grid;place-items:center}.cmpb.on{background:var(--card);box-shadow:0 0 0 2px var(--acc)}.cmpb .nk{fill:var(--mute)}.cmpb.on .nk{fill:var(--acc)}.cmpOn{color:var(--acc);font-weight:700}.cmpBig{grid-column:1/-1;display:grid;justify-items:center;gap:6px;margin-top:10px;padding:12px 10px 10px;border-radius:18px;background:var(--bg)}.cmpBig[hidden]{display:none}.cmpBig svg{width:min(240px,70vw);height:auto;display:block}.cmpBig .cw{font-size:15px;font-weight:700;color:var(--ink);text-align:center}.cmpBig .cw small{display:block;font-size:12px;font-weight:400;color:var(--mute)}.cmpBig button{min-height:44px;padding:0 18px;border-radius:99px;border:2px solid var(--sea);background:var(--card);color:var(--sea);font-weight:700;font-size:15px}.cmpb svg{width:40px;height:40px}@media (max-width:380px){.hwx .wi{font-size:33px}.cmpb,.cmpb svg{width:34px;height:34px}}.hwx .l1 b{font-size:36px;font-weight:600;line-height:1.05}.hwx .l2{margin-top:6px}.hwx .l2 b{font-size:32px;font-weight:600;line-height:1.05}.hwx .u{font-size:15px;color:var(--mute)}.hwx .wn{font-size:17px;font-weight:700;color:var(--ink)}.hwx svg{flex:none}.hwx .l3{font-size:12px;margin-top:4px}
 .flow{display:grid;gap:8px;margin-top:10px}.flow .fr{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:6px;align-items:center}.flow i{width:22px;height:6px;border-radius:3px}.flow b{font-weight:700;font-size:20px;line-height:1.2;white-space:nowrap}.flow small{grid-column:2;color:var(--mute);font-size:12px;line-height:1.3}
 .tleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin:-2px 0 4px}.tleg span{display:inline-flex;align-items:center;gap:4px}.tleg i{display:inline-block;width:16px;height:4px;border-radius:2px}.tleg i.n{height:10px;width:12px;border-radius:2px;background:var(--nightBg);box-shadow:0 0 0 1px var(--line)}.hspot{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:18px;font-weight:700}.hspot svg{flex:none;color:var(--acc)}.note{font-size:13px;color:var(--mute);margin:8px 2px 0}</style>
 <style>.a2hs{display:none;margin:0 0 12px;padding:14px;border-radius:14px;border:2px solid var(--acc);background:var(--card)}.a2hs.on{display:block}.a2hs b{display:block;font-size:16px}.a2hs p{margin:6px 0 0;font-size:14px;color:var(--mute)}.a2hs ol{margin:6px 0 0;padding-left:1.4em;font-size:15px}.a2hs button{margin-top:8px;border:0;background:none;color:var(--mute);text-decoration:underline;padding:0}</style>
@@ -64,6 +64,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="tideNow"><span>潮位</span><b class="num" id="tide">--</b><span>cm</span><span class="dir" id="dir"></span></div>
   <div class="flow" id="flow"></div>
   </div><div class="hwx" id="hwx"></div></div>
+  <div class="cmpBig" id="cmpBig" hidden></div>
   <div class="fig" id="fig"></div>
   <div class="tleg" aria-hidden="true"><span><i style="background:var(--slack);height:6px"></i>潮止まり</span><span><i style="background:var(--sea)"></i>ふつう</span><span><i style="background:var(--acc)"></i>潮が速い</span><span><i class="n"></i>夜</span></div>
   <p class="thint" id="thint" hidden>← 指で左右に動かすと、昨日〜1週間先の潮が見られます</p>
@@ -71,11 +72,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </section>
 <p class="note" id="srcNote">潮位表を読み込んでいます…</p>
 
-<style>.sess{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-top:10px}.sess .t{font-size:15px}.sess .t b{font-size:22px;font-weight:600}.btn{border-radius:12px;border:2px solid var(--sea);background:transparent;color:var(--sea);font-weight:700;padding:0 16px;flex:none}.btn.end{background:var(--sea);color:var(--card)}.count{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:8px 2px 0}.pend{border-radius:99px;border:2px solid var(--acc);background:none;color:var(--acc);font-weight:700;font-size:14px;padding:0 14px}</style>
-<section class="card sess"><div class="t" id="sessText">釣りをしていません</div><button class="btn" id="sessBtn">釣りを開始</button></section>
+<style>.sess{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin-top:10px}.sess .t{font-size:15px}.sess .t b{font-size:22px;font-weight:600}.btn{display:inline-flex;align-items:center;gap:6px;min-height:46px;border-radius:99px;border:0;background:linear-gradient(135deg,#13808a,var(--sea));color:#fff;font-weight:700;font-size:16px;padding:0 18px 0 16px;flex:none;box-shadow:0 3px 10px -2px rgb(14 85 96 / .45);transition:transform .08s}.btn:active{transform:scale(.96)}.btn svg{width:18px;height:18px;flex:none}.sess{position:relative;overflow:hidden}.sess .ico{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--seaT);color:var(--sea)}.sess .ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sess .t{flex:1;min-width:0;line-height:1.35}.sess.on{border-color:var(--sea);box-shadow:0 0 0 1px var(--sea)}.sess.on .ico{background:var(--sea);color:#fff}.sess.on .ico svg{animation:cmpPulse 2s ease-in-out infinite}@keyframes cmpPulse{50%{opacity:.45}}@media (prefers-reduced-motion:reduce){.sess.on .ico svg{animation:none}}#planCard .btn{background:var(--seaT);color:var(--sea);box-shadow:none}.btn.end{background:var(--card);color:var(--sea);box-shadow:inset 0 0 0 2px var(--sea)}.count{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:8px 2px 0}.pend{border-radius:99px;border:2px solid var(--acc);background:none;color:var(--acc);font-weight:700;font-size:14px;padding:0 14px}</style>
+<section class="card sess" id="sessCard"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5M12 2.5V5"/></svg></span><div class="t" id="sessText">釣りをしていません</div><button class="btn" id="sessBtn">釣りを開始</button></section>
 <div class="count" id="count">今日の釣果：0匹</div>
 <button class="bdnews" id="bdNews" type="button" hidden></button>
-<section class="card sess" id="planCard"><div class="t" id="planText">次の釣り予定</div><button class="btn" id="openPlan">予定を見る</button></section>
+<section class="card sess" id="planCard"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg></span><div class="t" id="planText">次の釣り予定</div><button class="btn" id="openPlan">予定を見る</button></section>
 <style>
 .qrbox{display:flex;justify-content:center;margin:6px 0 12px}.qrbox canvas{width:240px;height:240px;border-radius:12px;background:#fff;image-rendering:pixelated}
 .qurl{padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px;word-break:break-all;text-align:center;user-select:all;-webkit-user-select:all}
@@ -755,13 +756,34 @@ const wxIcon = c => c == null ? '' : c <= 1 ? '☀️' : c === 2 ? '🌤️' : c
 const cmp = {on: false, h: null, raf: 0, tm: 0};
 const cmpRot = () => cmp.on && cmp.h != null ? -cmp.h : 0;
 function cmpApply() {
-  const g = document.querySelector('#hwx .rose'); if (g) g.setAttribute('transform', `rotate(${cmpRot()})`);
+  const r = cmpRot();
+  document.querySelectorAll('.rose').forEach(g => g.setAttribute('transform', `rotate(${r})`));
+  document.querySelectorAll('.cl').forEach(t => t.setAttribute('transform', `rotate(${-r} ${t.getAttribute('x')} ${t.getAttribute('y')})`));
+}
+/* 大きい方位磁石（使っているときだけ）。上の朱色の三角＝スマホが向いている方向 */
+function drawCmpBig(w) {
+  const box = $('cmpBig'); if (!box) return;
+  if (!cmp.on || !w) { box.hidden = true; box.textContent = ''; return; }
+  let tk = ''; for (let a = 0; a < 360; a += 30) tk += `<line y1="-84" y2="${a % 90 ? -78 : -72}" stroke="var(--mute)" stroke-width="${a % 90 ? 2 : 3}" transform="rotate(${a})"/>`;
+  const L = (t, a, c, f) => { const x = Math.round(Math.sin(a * Math.PI / 180) * 60), y = Math.round(-Math.cos(a * Math.PI / 180) * 60); return `<text class="cl" x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${f}" font-weight="800" fill="${c}">${t}</text>`; };
+  box.innerHTML = `<svg viewBox="-100 -104 200 204" role="img" aria-label="方位磁石。${dirName(w.deg)}の風">
+      <path d="M0 -103L9 -89L-9 -89Z" fill="var(--acc)"/>
+      <g class="rose" transform="rotate(${cmpRot()})">
+        <circle r="86" fill="var(--card)" stroke="var(--line)" stroke-width="4"/>${tk}
+        ${L('N', 0, 'var(--acc)', 26)}${L('E', 90, 'var(--mute)', 20)}${L('S', 180, 'var(--mute)', 20)}${L('W', 270, 'var(--mute)', 20)}
+        <g transform="rotate(${w.deg + 180})"><path d="M0 -46L14 -18L5 -22L5 40L-5 40L-5 -22L-14 -18Z" fill="var(--sea)" stroke="var(--card)" stroke-width="2"/></g>
+        <circle r="6" fill="var(--ink)"/>
+      </g></svg>
+    <div class="cw">${dirName(w.deg)}の風 ${w.wind.toFixed(1)}m/s<small>${cmp.h == null ? '方角を読み取っています…' : '▲＝スマホの向き　矢印＝風が吹いていく向き'}</small></div>
+    <button type="button" id="cmpOff">北が上の表示に戻す</button>`;
+  box.hidden = false; cmpApply();
 }
 function cmpOri(e) {
   let h = e.webkitCompassHeading;   /* iPhone */
   if (h == null && e.absolute && e.alpha != null) h = 360 - e.alpha;   /* Android など */
   if (h == null || isNaN(h)) return;
-  cmp.h = h;
+  const first = cmp.h == null; cmp.h = h;
+  if (first) drawCmpBig(wxNow);
   if (!cmp.raf) cmp.raf = requestAnimationFrame(() => { cmp.raf = 0; cmpApply(); });
 }
 function cmpStop() {
@@ -783,16 +805,17 @@ async function cmpToggle() {
   drawWx(); toast('スマホを水平に持ってください。もう一度押すと元に戻ります');
   cmp.tm = setTimeout(() => { if (cmp.on && cmp.h == null) { cmpStop(); toast('この端末では方位が取れませんでした'); } }, 3000);
 }
-document.addEventListener('click', e => { if (e.target.closest('#cmpBtn')) cmpToggle(); });
+document.addEventListener('click', e => { if (e.target.closest('#cmpBtn, #cmpOff')) cmpToggle(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && cmp.on) cmpStop(); });   /* アプリを閉じたら止める（電池のため） */
 function drawWx() {
   const w = wxNow, box = $('hwx');
-  if (!w || w.temp == null) { box.innerHTML = '<div class="l3">天気：電波のある所で取得</div>'; return; }
+  if (!w || w.temp == null) { box.innerHTML = '<div class="l3">天気：電波のある所で取得</div>'; drawCmpBig(null); return; }
+  queueMicrotask(() => drawCmpBig(w));
   const old = Date.now() - w.at > 3 * 36e5, at = new Date(w.at);
   /* 矢印は風が吹いていく向き（北の風なら下向き） */
   box.innerHTML = `<div class="l1"><span class="wi" aria-hidden="true">${wxIcon(w.code)}</span><b class="num">${Math.round(w.temp)}</b><span class="u">℃</span></div>
     <div class="wn">${WX(w.code)}</div>
-    <div class="l2"><button type="button" class="cmpb${cmp.on ? ' on' : ''}" id="cmpBtn" aria-pressed="${cmp.on}" aria-label="方位磁石。押すとスマホの向きに合わせて回ります"><svg width="44" height="44" viewBox="-20 -20 40 40" aria-hidden="true"><g class="rose" transform="rotate(${cmpRot()})"><circle r="16" fill="none" stroke="var(--line)" stroke-width="2.5"/><path class="nk" d="M0 -20L3.5 -14.5L-3.5 -14.5Z"/><path d="M0 -13L7 8L0 3L-7 8Z" fill="var(--sea)" transform="rotate(${w.deg + 180})"/></g></svg></button><b class="num">${w.wind.toFixed(1)}</b><span class="u">m/s</span></div>
+    <div class="l2"><button type="button" class="cmpb${cmp.on ? ' on' : ''}" id="cmpBtn" aria-pressed="${cmp.on}" aria-label="方位磁石。押すとスマホの向きに合わせて回ります"><svg width="44" height="44" viewBox="-20 -20 40 40" aria-hidden="true"><g class="rose" transform="rotate(${cmpRot()})"><circle r="16" fill="none" stroke="var(--line)" stroke-width="2.5"/><text class="nk cl" x="0" y="-15" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="800" stroke="var(--bg)" stroke-width="3" paint-order="stroke">N</text><path d="M0 -13L7 8L0 3L-7 8Z" fill="var(--sea)" transform="rotate(${w.deg + 180})"/></g></svg></button><b class="num">${w.wind.toFixed(1)}</b><span class="u">m/s</span></div>
     <div class="wn">${dirName(w.deg)}の風</div>
     <div class="l3">${cmp.on ? '<span class="cmpOn">向き合わせ中</span><br>' : ''}${w.sst != null ? `水温${w.sst.toFixed(1)}℃<br>` : ''}${old ? `${at.getMonth() + 1}/${at.getDate()} ` : ''}${hm(at)}時点</div>`;
 }function drawSrc() {
@@ -1030,8 +1053,8 @@ const dur = ms => { const m = Math.max(0, Math.floor(ms / 6e4)); return `${Math.
 
 function renderSession() {
   const b = $('sessBtn');
-  if (st.start) { $('sessText').innerHTML = `釣行中 <b class="num">${dur(Date.now() - st.start)}</b>`; b.textContent = '終了'; b.classList.add('end'); }
-  else { $('sessText').textContent = '釣りをしていません'; b.textContent = '釣りを開始'; b.classList.remove('end'); }
+  if (st.start) { $('sessText').innerHTML = `釣行中 <b class="num">${dur(Date.now() - st.start)}</b>`; if (!b.classList.contains('end')) { b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor"/></svg>終了'; b.classList.add('end'); $('sessCard').classList.add('on'); } }
+  else { $('sessText').textContent = '釣りをしていません'; if (b.classList.contains('end') || !b.querySelector('svg')) { b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></svg>釣りを開始'; b.classList.remove('end'); $('sessCard').classList.remove('on'); } }
   const n = recs.filter(r => isToday(r.t)).reduce((s, r) => s + (r.count || 1), 0);
   const pend = recs.filter(r => !r.fish).length;
   const html = `<span>今日の釣果：${n}匹</span>` + (pend ? `<button class="pend" id="pend">未入力 ${pend}件を入力する</button>` : '');
@@ -1926,12 +1949,12 @@ const pkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate()
 const nextPlan = () => { const t = pkey(new Date()); return plans.filter(p => p.d >= t).sort((a, b) => a.d < b.d ? -1 : 1)[0]; };
 let planHtml = '';
 function drawPlanCard() {
-  const p = nextPlan(); let h = '次の釣り予定<small>まだ決めていません</small>';
+  const p = nextPlan(); let h = '次の釣り予定<small>まだ未定</small>';
   if (p) {
     const [y, m, d] = p.d.split('-').map(Number), day = new Date(y, m - 1, d, 12), n = new Date(), left = Math.round((day - new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12)) / 864e5);
     h = `次の釣り予定（${left === 0 ? '今日' : left === 1 ? '明日' : `あと${left}日`}）<br><b>${m}月${d}日（${WEEK[day.getDay()]}）</b><small>${stnName(p.stn)}・${TN[Math.floor(moonAge(day)) % 30]}</small>`;
   }
-  if (h !== planHtml) { $('planText').innerHTML = planHtml = h; $('openPlan').textContent = p ? '予定を見る' : '予定を決める'; }
+  if (h !== planHtml) { $('planText').innerHTML = planHtml = h; $('openPlan').innerHTML = (p ? '予定を見る' : '予定を決める') + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
 }
 function openPlan() {
   const np = nextPlan(), n = np ? new Date(...np.d.split('-').map((v, i) => i === 1 ? v - 1 : +v)) : new Date();
