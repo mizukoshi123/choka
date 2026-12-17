@@ -48,7 +48,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </section>
 
 <style>.hero{padding:18px 18px 10px}.clock{font-size:clamp(56px,18vw,84px);font-weight:600;line-height:1}.tideNow{display:flex;gap:8px;align-items:baseline;margin-top:8px;flex-wrap:wrap}.tideNow b{font-size:46px;font-weight:600;line-height:1}.tideNow .dir{font-size:15px}.dir{font-size:14px;padding:2px 10px;border-radius:99px;background:var(--seaT);color:var(--sea);font-weight:700}.fig{position:relative;height:300px;margin:6px -18px 0;display:flex}.fig .tax{position:absolute;left:0;top:0;z-index:2;pointer-events:none}.tsc{flex:1;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tsc::-webkit-scrollbar{display:none}
-#fig .tsc{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}.tsc svg{display:block}.tnow{position:absolute;right:4px;bottom:34px;min-height:36px;border-radius:99px;border:2px solid var(--acc);background:var(--card);color:var(--acc);font-weight:700;font-size:14px;padding:0 12px}.tnow[hidden]{display:none}.tday{position:absolute;left:8px;top:0;padding:2px 8px;border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700;box-shadow:0 0 0 1px var(--line);pointer-events:none}.tday.today{background:var(--sea);color:var(--card);box-shadow:none}.tcur{position:absolute;left:50%;top:30px;bottom:28px;width:2px;margin-left:-1px;background:var(--acc);pointer-events:none;z-index:1}.tdot{position:absolute;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--card);pointer-events:none;z-index:1}.tlab{position:absolute;left:50%;top:26px;transform:translateX(-50%);padding:3px 10px;border-radius:99px;background:var(--acc);color:#fff;font-size:15px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:3}.tlab small{font-size:12px;font-weight:700;margin-left:4px;opacity:.9}.tlab{display:flex;flex-direction:column;align-items:center;border-radius:14px;line-height:1.3}.tlab .tw{font-size:13px}.tlab .tw small{font-size:11px}.thint{font-size:12px;color:var(--mute);margin:-2px 0 4px}
+#fig .tsc{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}.tsc svg{display:block}.tnow{position:absolute;right:4px;bottom:34px;min-height:36px;border-radius:99px;border:2px solid var(--acc);background:var(--card);color:var(--acc);font-weight:700;font-size:14px;padding:0 12px}.tnow[hidden]{display:none}.tday{position:absolute;left:8px;top:0;padding:2px 8px;border-radius:8px;background:var(--card);color:var(--ink);font-size:14px;font-weight:700;box-shadow:0 0 0 1px var(--line);pointer-events:none}.tday.today{background:var(--sea);color:var(--card);box-shadow:none}.tcur{position:absolute;left:50%;top:30px;bottom:28px;width:2px;margin-left:-1px;background:var(--acc);pointer-events:none;z-index:1}.tdot{position:absolute;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--card);pointer-events:none;z-index:1}.tlab{position:absolute;left:50%;top:26px;transform:translateX(-50%);padding:3px 10px;border-radius:99px;background:var(--acc);color:#fff;font-size:15px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:3}.tlab[hidden]{display:none}.tlab small{font-size:12px;font-weight:700;margin-left:4px;opacity:.9}.tlab{display:flex;flex-direction:column;align-items:center;border-radius:14px;line-height:1.3}.tlab .tw{font-size:13px}.tlab .tw small{font-size:11px}.thint{font-size:12px;color:var(--mute);margin:-2px 0 4px}
 .clockRow{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}.mrow b{white-space:nowrap}.side{display:grid;justify-items:end;gap:2px;text-align:right}.wd{font-size:20px;font-weight:700}.mrow{display:flex;align-items:center;gap:8px}.mrow b{font-size:32px;font-weight:700;color:var(--sea);line-height:1.1}.side .s{font-size:12px;color:var(--mute)}.next{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:13px;color:var(--mute);padding:4px 0 6px}.next span{display:flex;flex-direction:column}.next b{font-size:17px}.next b{color:var(--ink);font-weight:600;white-space:nowrap}</style>
 <section class="card hero" aria-label="時刻と潮位">
   <div class="htop"><div class="hdate" id="date"></div><button class="gear" id="openSet" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>設定</button></div>
@@ -118,7 +118,7 @@ body:has(.tabp.selmode) .tabbar{display:none}
 .setr b{display:block;font-size:17px}.setr small{display:block;font-size:14px;color:var(--mute)}.setr small.warn{color:var(--acc);font-weight:700}.setr i{font-style:normal;font-size:22px;color:var(--mute)}
 details[open]>.setr i{transform:rotate(90deg)}.setc .credit{margin:0;padding:0 16px 14px;font-size:14px}
 .planb{width:100%;min-height:52px;margin:6px 0 8px;border-radius:14px;border:2px solid var(--sea);background:none;color:var(--sea);font-weight:700;font-size:17px}.planb[aria-pressed=true]{background:var(--sea);color:var(--card)}
-.cal button{position:relative}.cal .pm{position:absolute;top:3px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.cal button{position:relative}.cal .pm{position:absolute;top:3px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--acc)}.cal .cwx{position:absolute;top:1px;left:2px;font-size:13px;line-height:1}.pwx{display:flex;align-items:center;gap:10px;margin:8px 0 4px;padding:10px 12px;border-radius:14px;background:var(--bg)}.pwx .i{font-size:34px;line-height:1}.pwx b{font-size:17px}.pwx div{font-size:14px;line-height:1.45}.pwx small{display:block;font-size:12px;color:var(--mute)}
 </style>
 <nav class="tabbar" aria-label="画面の切り替え"><div class="tabs" id="tabs">
   <button class="tab" data-t="home"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 12 13 4l10 8M6 10v12h14V10"/></svg>ホーム</button>
@@ -928,6 +928,7 @@ function drawTide() {
     const t = Math.min(t1, Math.max(t0, t0 + sc.scrollLeft / dayW * 864e5)), v = val(t), atNow = Math.abs(sc.scrollLeft - home0) < 3;
     if (byUser) tideCur = atNow ? null : t;
     btn.hidden = atNow || Math.abs(sc.scrollLeft - home0) < dayW / 96;   /* 15分ぶんより近ければ「今」とみなす */
+    lab.hidden = btn.hidden;   /* 「今」の札は出さない（今の潮位・天気は上に大きく出ているため）。指で動かしたときだけ出す */
     dot.hidden = v == null; if (v != null) dot.style.top = `${Y(v)}px`;
     /* 「今」のときは、上の大きな潮位の数字と同じ計算にそろえる */
     const tt = atNow ? new Date(now) : new Date(Math.round(t / 3e5) * 3e5), hn = hoursNow(), vv = atNow && v != null ? tideH(hn) : v, dir = vv == null ? '' : (atNow ? tideH(hn + 0.1) > vv : val(t + 6e5) > v) ? '上げ' : '下げ';
@@ -1946,6 +1947,26 @@ async function fetchTide(stn, y) {
 let plans = load('fishPlans', []);
 const savePlans = () => { try { localStorage.setItem('fishPlans', JSON.stringify(plans)); } catch (e) {} drawPlanCard(); };
 const pkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+/* 釣り予定のカレンダーの天気：Open-Meteoの1日ごとの予報（今日〜16日先）。潮位の地点の場所で取る。3時間たったら取り直す */
+let plWx = load0('fishPlWx', {});
+const plWxBusy = new Set();
+function plWxDay(stn, k) { const w = plWx[stn]; return w && w.d ? w.d[k] || null : null; }
+async function plWxLoad(stn) {
+  const w = plWx[stn];
+  if ((w && Date.now() - w.at < 3 * 36e5) || plWxBusy.has(stn)) return;
+  plWxBusy.add(stn);
+  try {
+    const ps = stnPos(stn);
+    const a = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${ps.lat}&longitude=${ps.lon}&timezone=Asia%2FTokyo&forecast_days=16&wind_speed_unit=ms&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant`);
+    const D = a.daily, d = {};
+    D.time.forEach((k, i) => { if (D.weather_code[i] != null) d[k] = {code: D.weather_code[i], hi: D.temperature_2m_max[i], lo: D.temperature_2m_min[i], pp: D.precipitation_probability_max[i], ws: D.wind_speed_10m_max[i], wd: D.wind_direction_10m_dominant[i]}; });
+    plWx[stn] = {at: Date.now(), d};
+    /* 古い地点の予報は捨てる（1日以上前のもの） */
+    Object.keys(plWx).forEach(c => { if (Date.now() - plWx[c].at > 864e5) delete plWx[c]; });
+    try { localStorage.setItem('fishPlWx', JSON.stringify(plWx)); } catch (e) {}
+    if (pl.stn === stn && $('planPage').classList.contains('on')) drawPlan();
+  } catch (e) {} finally { plWxBusy.delete(stn); }
+}
 const nextPlan = () => { const t = pkey(new Date()); return plans.filter(p => p.d >= t).sort((a, b) => a.d < b.d ? -1 : 1)[0]; };
 let planHtml = '';
 function drawPlanCard() {
@@ -1980,10 +2001,12 @@ function drawPlan() {
     b.dataset.d = d; b.setAttribute('aria-pressed', String(!!pl.sel && pl.sel.getTime() === day.getTime()));
     b.setAttribute('aria-label', `${pl.m + 1}月${d}日 ${tn}・${phaseName(a)}`);
     b.append(el('span', 'dn', d), miniMoon(a, 22), el('span', `tn${tn === '大潮' ? ' big' : ''}`, tn));
+    const wx = plWxDay(pl.stn, pkey(day));
+    if (wx) { b.append(el('span', 'cwx', wxIcon(wx.code))); b.setAttribute('aria-label', `${b.getAttribute('aria-label')} 天気予報 ${WX(wx.code)}`); }
     if (plans.some(p => p.d === pkey(day))) { b.append(el('span', 'pm')); b.setAttribute('aria-label', `${b.getAttribute('aria-label')} 釣り予定あり`); }
     box.append(b);
   }
-  drawPlanDay();
+  drawPlanDay(); plWxLoad(pl.stn);
 }
 async function drawPlanDay() {
   const box = $('plDay'); box.textContent = '';
@@ -1991,6 +2014,16 @@ async function drawPlanDay() {
   const d0 = pl.sel.getTime(), d1 = new Date(pl.sel.getFullYear(), pl.sel.getMonth(), pl.sel.getDate() + 1).getTime(), stn = pl.stn;
   const a = moonAge(new Date(d0 + 12 * 36e5));
   box.append(el('h4', '', `${pl.sel.getMonth() + 1}月${pl.sel.getDate()}日（${WEEK[pl.sel.getDay()]}）${TN[Math.floor(a) % 30]}`), el('p', 'sub', `月齢${a.toFixed(1)}・${phaseName(a)}・${stnName(stn)}`));
+  const wx = plWxDay(stn, pkey(pl.sel));
+  if (wx) {
+    const n = Math.round((pl.sel - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 864e5);
+    const pw = el('div', 'pwx');
+    pw.innerHTML = `<span class="i" aria-hidden="true">${wxIcon(wx.code)}</span><div><b>${WX(wx.code)}</b>　最高${Math.round(wx.hi)}℃／最低${Math.round(wx.lo)}℃<br>雨の確率${wx.pp ?? '--'}%　${dirName(wx.wd)}の風 最大${Math.round(wx.ws)}m/s<small>${stnName(stn)}あたりの天気予報（Open-Meteo）${n >= 7 ? '。1週間以上先なので、変わりやすいです' : ''}</small></div>`;
+    box.append(pw);
+  } else if (pkey(pl.sel) >= pkey(new Date())) {
+    const n = Math.round((pl.sel - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 864e5);
+    if (n >= 16) box.append(el('p', 'sub', '天気予報は2週間ほど先までです。近くなると出ます。'));
+  }
   if (pkey(pl.sel) >= pkey(new Date())) {
     const on = plans.some(p => p.d === pkey(pl.sel)), b = el('button', 'planb', on ? '✓ 釣り予定の日（押すと取り消し）' : 'この日を釣り予定にする');
     b.dataset.plan = '1'; b.setAttribute('aria-pressed', String(on)); box.append(b);
