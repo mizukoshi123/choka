@@ -117,7 +117,7 @@ body:has(.tabp.selmode) .tabbar{display:none}
 .setc>:first-child,.setc>:first-child .setr{border-top:0}.setr::-webkit-details-marker{display:none}
 .setr b{display:block;font-size:17px}.setr small{display:block;font-size:14px;color:var(--mute)}.setr small.warn{color:var(--acc);font-weight:700}.setr i{font-style:normal;font-size:22px;color:var(--mute)}
 details[open]>.setr i{transform:rotate(90deg)}.setc .credit{margin:0;padding:0 16px 14px;font-size:14px}
-.planb{width:100%;min-height:52px;margin:6px 0 8px;border-radius:14px;border:2px solid var(--sea);background:none;color:var(--sea);font-weight:700;font-size:17px}.planb[aria-pressed=true]{background:var(--sea);color:var(--card)}
+.planb{width:100%;min-height:52px;margin:6px 0 8px;border-radius:14px;border:2px solid var(--sea);background:none;color:var(--sea);font-weight:700;font-size:17px}.planb[aria-pressed=true]{background:var(--sea);color:var(--card)}.gcal{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;margin:0 0 4px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:16px;text-decoration:none}.gcal:active{background:var(--bg)}
 .cal button{position:relative}.cal .pm{position:absolute;top:3px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--acc)}.cal .cwx{position:absolute;top:1px;left:2px;font-size:13px;line-height:1}.pwx{display:flex;align-items:center;gap:10px;margin:8px 0 4px;padding:10px 12px;border-radius:14px;background:var(--bg)}.pwx .i{font-size:34px;line-height:1}.pwx b{font-size:17px}.pwx div{font-size:14px;line-height:1.45}.pwx small{display:block;font-size:12px;color:var(--mute)}
 </style>
 <nav class="tabbar" aria-label="画面の切り替え"><div class="tabs" id="tabs">
@@ -2008,6 +2008,19 @@ function drawPlan() {
   }
   drawPlanDay(); plWxLoad(pl.stn);
 }
+/* Googleカレンダーの「予定を作る」画面のアドレス（終日の予定。メモに満潮・干潮と天気予報） */
+function gcalUrl(day, stn) {
+  const ymd = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+  const next = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1), d0 = day.getTime(), d1 = next.getTime();
+  const tn = TN[Math.floor(moonAge(new Date(d0 + 12 * 36e5))) % 30], evs = tideEvents(d0, d1 - 1, stn), wx = plWxDay(stn, pkey(day));
+  const lines = [`${stnName(stn)}・${tn}`];
+  if (evs.length) { lines.push('満潮：' + (evs.filter(e => e.hi).map(e => `${hm(new Date(e.t))}（${e.v}cm）`).join('　') || 'なし')); lines.push('干潮：' + (evs.filter(e => !e.hi).map(e => `${hm(new Date(e.t))}（${e.v}cm）`).join('　') || 'なし')); }
+  const sun = sunTimes(day, stnPos(stn)); if (sun) lines.push(`日の出 ${hm(new Date(sun.rise))}／日の入 ${hm(new Date(sun.set))}`);
+  if (wx) lines.push(`天気予報（${new Date().getMonth() + 1}/${new Date().getDate()}時点）：${WX(wx.code)} 最高${Math.round(wx.hi)}℃／最低${Math.round(wx.lo)}℃ 雨の確率${wx.pp ?? '--'}%`);
+  lines.push('', `釣果記録アプリ：${APP_URL}`);
+  const q = new URLSearchParams({action: 'TEMPLATE', text: `🎣 釣り（${stnName(stn)}・${tn}）`, dates: `${ymd(day)}/${ymd(next)}`, details: lines.join('\n'), location: stnName(stn)});
+  return `https://calendar.google.com/calendar/render?${q}`;
+}
 async function drawPlanDay() {
   const box = $('plDay'); box.textContent = '';
   if (!pl.sel) return;
@@ -2027,6 +2040,7 @@ async function drawPlanDay() {
   if (pkey(pl.sel) >= pkey(new Date())) {
     const on = plans.some(p => p.d === pkey(pl.sel)), b = el('button', 'planb', on ? '✓ 釣り予定の日（押すと取り消し）' : 'この日を釣り予定にする');
     b.dataset.plan = '1'; b.setAttribute('aria-pressed', String(on)); box.append(b);
+    if (on) { const g = el('a', 'gcal'); g.href = gcalUrl(pl.sel, stn); g.target = '_blank'; g.rel = 'noopener'; g.innerHTML = '<span aria-hidden="true">📅</span> Googleカレンダーに入れる'; box.append(g, el('p', 'sub', 'Googleカレンダーの画面が開くので「保存」を押してください。この画面で予定を取り消しても、カレンダーの予定は消えません（カレンダー側で消してください）。')); }
   }
   const has = tideDays.has(`${stn}|${dkey(pl.sel)}`);
   if (!has) {
